@@ -1,0 +1,145 @@
+<?php
+
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\ProfileController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Customer\ApplicationController;
+use App\Http\Controllers\Customer\CustomerDashboardController;
+use App\Http\Controllers\Customer\DocumentController;
+use App\Http\Controllers\DashboardController;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Guest Routes (Unauthenticated Users Only)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('guest')->group(function () {
+    // Login
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+
+    // Registration
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register']);
+
+    // Email Verification
+    Route::get('/email/verify/{token}', [RegisterController::class, 'verify'])->name('verification.verify');
+    Route::post('/email/resend', [RegisterController::class, 'resendVerification'])->name('verification.resend');
+
+    // Password Reset
+    Route::get('/password/forgot', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::post('/password/forgot', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/password/reset/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/password/reset', [PasswordResetController::class, 'reset'])->name('password.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Authenticated Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Dashboard redirect based on role
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Profile
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'changePassword'])->name('profile.password');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Super Admin Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_SUPER_ADMIN])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Partner Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_PARTNER])->prefix('partner')->name('partner.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'partnerDashboard'])->name('dashboard');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Project Admin Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_ADMIN])->prefix('project')->name('project.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'projectDashboard'])->name('dashboard');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Document Processor Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_DOCUMENT_PROCESSOR])->prefix('processor')->name('processor.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'processorDashboard'])->name('dashboard');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Billing Manager Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_BILLING_MANAGER])->prefix('billing')->name('billing.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'billingDashboard'])->name('dashboard');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Accessories Manager Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_ACCESSORIES_MANAGER])->prefix('accessories')->name('accessories.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'accessoriesDashboard'])->name('dashboard');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Customer Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware(['role:' . User::ROLE_CUSTOMER])->prefix('customer')->name('customer.')->group(function () {
+        // Dashboard
+        Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/notifications', [CustomerDashboardController::class, 'notifications'])->name('notifications');
+
+        // Applications
+        Route::resource('applications', ApplicationController::class);
+        Route::post('/applications/{application}/save-draft', [ApplicationController::class, 'saveDraft'])->name('applications.save-draft');
+        Route::post('/applications/{application}/submit', [ApplicationController::class, 'submit'])->name('applications.submit');
+
+        // Documents
+        Route::post('/applications/{application}/documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+        Route::get('/documents/{document}/history', [DocumentController::class, 'history'])->name('documents.history');
+        Route::post('/documents/{document}/reupload', [DocumentController::class, 'reupload'])->name('documents.reupload');
+    });
+});

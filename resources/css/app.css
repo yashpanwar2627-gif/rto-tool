@@ -1,0 +1,153 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Shadcn-inspired color palette */
+    --color-background: hsl(0 0% 100%);
+    --color-foreground: hsl(222.2 84% 4.9%);
+    --color-card: hsl(0 0% 100%);
+    --color-card-foreground: hsl(222.2 84% 4.9%);
+    --color-popover: hsl(0 0% 100%);
+    --color-popover-foreground: hsl(222.2 84% 4.9%);
+    --color-primary: hsl(222.2 47.4% 11.2%);
+    --color-primary-foreground: hsl(210 40% 98%);
+    --color-secondary: hsl(210 40% 96.1%);
+    --color-secondary-foreground: hsl(222.2 47.4% 11.2%);
+    --color-muted: hsl(210 40% 96.1%);
+    --color-muted-foreground: hsl(215.4 16.3% 46.9%);
+    --color-accent: hsl(210 40% 96.1%);
+    --color-accent-foreground: hsl(222.2 47.4% 11.2%);
+    --color-destructive: hsl(0 84.2% 60.2%);
+    --color-destructive-foreground: hsl(210 40% 98%);
+    --color-border: hsl(214.3 31.8% 91.4%);
+    --color-input: hsl(214.3 31.8% 91.4%);
+    --color-ring: hsl(222.2 84% 4.9%);
+    --color-success: hsl(142.1 76.2% 36.3%);
+    --color-success-foreground: hsl(355.7 100% 97.3%);
+    --color-warning: hsl(47.9 95.8% 53.1%);
+    --color-warning-foreground: hsl(26 83.3% 14.1%);
+
+    /* Border radius */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+}
+
+/* Base styles */
+@layer base {
+    * {
+        border-color: var(--color-border);
+    }
+
+    body {
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+    }
+}
+
+/* Component styles */
+@layer components {
+
+    /* Card component */
+    .card {
+        @apply bg-white rounded-lg border border-gray-200 shadow-sm;
+    }
+
+    .card-header {
+        @apply px-6 py-4 border-b border-gray-200;
+    }
+
+    .card-body {
+        @apply px-6 py-4;
+    }
+
+    .card-footer {
+        @apply px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg;
+    }
+
+    /* Button component */
+    .btn {
+        @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 px-4 py-2;
+    }
+
+    .btn-primary {
+        @apply bg-gray-900 text-white hover:bg-gray-800 focus-visible:ring-gray-900;
+    }
+
+    .btn-secondary {
+        @apply bg-gray-100 text-gray-900 hover:bg-gray-200 focus-visible:ring-gray-500;
+    }
+
+    .btn-destructive {
+        @apply bg-red-500 text-white hover:bg-red-600 focus-visible:ring-red-500;
+    }
+
+    .btn-outline {
+        @apply border border-gray-300 bg-transparent hover:bg-gray-100 focus-visible:ring-gray-500;
+    }
+
+    .btn-ghost {
+        @apply hover:bg-gray-100 hover:text-gray-900;
+    }
+
+    .btn-link {
+        @apply text-gray-900 underline-offset-4 hover:underline;
+    }
+
+    /* Input component */
+    .input {
+        @apply flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .input-error {
+        @apply border-red-500 focus:ring-red-500;
+    }
+
+    /* Label component */
+    .label {
+        @apply text-sm font-medium leading-none text-gray-700;
+    }
+
+    /* Alert component */
+    .alert {
+        @apply relative w-full rounded-lg border p-4 text-sm;
+    }
+
+    .alert-success {
+        @apply bg-green-50 border-green-200 text-green-800;
+    }
+
+    .alert-error {
+        @apply bg-red-50 border-red-200 text-red-800;
+    }
+
+    .alert-warning {
+        @apply bg-yellow-50 border-yellow-200 text-yellow-800;
+    }
+
+    .alert-info {
+        @apply bg-blue-50 border-blue-200 text-blue-800;
+    }
+
+    /* Form group */
+    .form-group {
+        @apply space-y-2;
+    }
+
+    .form-error {
+        @apply text-sm text-red-500;
+    }
+
+    /* Checkbox */
+    .checkbox {
+        @apply h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900;
+    }
+}

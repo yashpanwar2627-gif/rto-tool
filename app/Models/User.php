@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable implements MustVerifyEmail
+{
+    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use HasFactory, Notifiable;
+
+    /**
+     * User roles enum values
+     */
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_PARTNER = 'partner';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_DOCUMENT_PROCESSOR = 'document_processor';
+    public const ROLE_BILLING_MANAGER = 'billing_manager';
+    public const ROLE_ACCESSORIES_MANAGER = 'accessories_manager';
+    public const ROLE_CUSTOMER = 'customer';
+
+    /**
+     * User status enum values
+     */
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_SUSPENDED = 'suspended';
+    public const STATUS_PENDING = 'pending';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role',
+        'status',
+        'partner_id',
+        'phone',
+        'address',
+        'email_verified_at',
+        'last_login_at',
+        'last_login_ip',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    /**
+     * Get the partner that owns this user.
+     */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'partner_id');
+    }
+
+    /**
+     * Get users under this partner.
+     */
+    public function teamMembers(): HasMany
+    {
+        return $this->hasMany(User::class, 'partner_id');
+    }
+
+    /**
+     * Get applications for this customer.
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class, 'customer_id');
+    }
+
+    /**
+     * Get the role model for this user.
+     */
+    public function roleModel(): ?Role
+    {
+        return Role::where('name', $this->role)->first();
+    }
+
+    /**
+     * Get all permissions for this user through their role.
+     */
+    public function getPermissions(): array
+    {
+        $role = $this->roleModel();
+        return $role ? $role->permissions->pluck('name')->toArray() : [];
+    }
+
+    /**
+     * Check if user has a specific role.
+     */
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    /**
+     * Check if user has any of the given roles.
+     */
+    public function hasAnyRole(array $roles): bool
+    {
+        return in_array($this->role, $roles);
+    }
+
+    /**
+     * Check if user has a specific permission.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->getPermissions());
+    }
+
+    /**
+     * Check if user has any of the given permissions.
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        return !empty(array_intersect($permissions, $this->getPermissions()));
+    }
+
+    /**
+     * Check if user account is active.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    /**
+     * Check if user email is verified.
+     */
+    public function isVerified(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    /**
+     * Check if user is a super admin.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    /**
+     * Check if user is a partner.
+     */
+    public function isPartner(): bool
+    {
+        return $this->role === self::ROLE_PARTNER;
+    }
+
+    /**
+     * Check if user is an admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Check if user is a customer.
+     */
+    public function isCustomer(): bool
+    {
+        return $this->role === self::ROLE_CUSTOMER;
+    }
+
+    /**
+     * Get the dashboard route for this user based on role.
+     */
+    public function getDashboardRoute(): string
+    {
+        return match ($this->role) {
+            self::ROLE_SUPER_ADMIN => 'admin.dashboard',
+            self::ROLE_PARTNER => 'partner.dashboard',
+            self::ROLE_ADMIN => 'project.dashboard',
+            self::ROLE_DOCUMENT_PROCESSOR => 'processor.dashboard',
+            self::ROLE_BILLING_MANAGER => 'billing.dashboard',
+            self::ROLE_ACCESSORIES_MANAGER => 'accessories.dashboard',
+            self::ROLE_CUSTOMER => 'customer.dashboard',
+            default => 'dashboard',
+        };
+    }
+
+    /**
+     * Get all available roles.
+     */
+    public static function getAllRoles(): array
+    {
+        return [
+            self::ROLE_SUPER_ADMIN,
+            self::ROLE_PARTNER,
+            self::ROLE_ADMIN,
+            self::ROLE_DOCUMENT_PROCESSOR,
+            self::ROLE_BILLING_MANAGER,
+            self::ROLE_ACCESSORIES_MANAGER,
+            self::ROLE_CUSTOMER,
+        ];
+    }
+
+    /**
+     * Get all available statuses.
+     */
+    public static function getAllStatuses(): array
+    {
+        return [
+            self::STATUS_ACTIVE,
+            self::STATUS_INACTIVE,
+            self::STATUS_SUSPENDED,
+            self::STATUS_PENDING,
+        ];
+    }
+}
