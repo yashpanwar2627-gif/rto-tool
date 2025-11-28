@@ -8,7 +8,7 @@ use App\Models\Application;
 use App\Services\ApplicationService;
 use App\Services\DocumentService;
 use App\Services\NotificationService;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +16,8 @@ use Illuminate\View\View;
 
 class ApplicationController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         protected ApplicationService $applicationService,
         protected DocumentService $documentService,
@@ -52,9 +54,44 @@ class ApplicationController extends Controller
             Auth::user()
         );
 
+        // Handle document uploads if any
+        if ($request->hasFile('documents')) {
+            $this->handleDocumentUploads($request, $application);
+        }
+
         return redirect()
-            ->route('customer.applications.edit', $application)
-            ->with('success', 'Application created successfully. You can continue filling in the details.');
+            ->route('customer.applications.show', $application)
+            ->with('success', 'Application created successfully!');
+    }
+
+    /**
+     * Handle document uploads during application creation.
+     */
+    protected function handleDocumentUploads(Request $request, Application $application): void
+    {
+        $documentMappings = [
+            'vehicle_rc' => ['category' => 'vehicle_rc', 'label' => null],
+            'insurance' => ['category' => 'insurance', 'label' => null],
+            'pucc' => ['category' => 'pucc', 'label' => null],
+            'aadhar' => ['category' => 'aadhar', 'label' => null],
+            'owner_photo' => ['category' => 'owner_photo', 'label' => null],
+            'vehicle_photo_front' => ['category' => 'vehicle_photo', 'label' => 'front'],
+            'vehicle_photo_back' => ['category' => 'vehicle_photo', 'label' => 'back'],
+            'vehicle_photo_left' => ['category' => 'vehicle_photo', 'label' => 'left_side'],
+            'vehicle_photo_right' => ['category' => 'vehicle_photo', 'label' => 'right_side'],
+        ];
+
+        foreach ($documentMappings as $inputName => $mapping) {
+            if ($request->hasFile("documents.{$inputName}")) {
+                $file = $request->file("documents.{$inputName}");
+                $this->documentService->uploadDocument(
+                    $application,
+                    $file,
+                    $mapping['category'],
+                    $mapping['label']
+                );
+            }
+        }
     }
 
     /**
@@ -74,125 +111,5 @@ class ApplicationController extends Controller
             'documentsByCategory' => $documentsByCategory,
             'completionPercentage' => $completionPercentage,
         ]);
-    }
-
-    /**
-     * Show the form for editing the specified application.
-     */
-    public function edit(Application $application): View
-    {
-        $this->authorize('update', $application);
-
-        if (!$application->canBeEdited()) {
-            return redirect()
-                ->route('customer.applications.show', $application)
-                ->with('error', 'This application cannot be edited.');
-        }
-
-        $application->load(['vehicleDetail', 'documents']);
-
-        $documentsByCategory = $this->documentService->getDocumentsByCategory($application);
-        $completionPercentage = $this->applicationService->calculateCompletionPercentage($application);
-        $vehiclePhotoValidation = $this->documentService->validateVehiclePhotos($application);
-
-        return view('customer.applications.edit', [
-            'application' => $application,
-            'documentsByCategory' => $documentsByCategory,
-            'completionPercentage' => $completionPercentage,
-            'vehiclePhotoValidation' => $vehiclePhotoValidation,
-        ]);
-    }
-
-    /**
-     * Update the specified application.
-     */
-    public function update(ApplicationRequest $request, Application $application): RedirectResponse
-    {
-        $this->authorize('update', $application);
-
-        if (!$application->canBeEdited()) {
-            return redirect()
-                ->route('customer.applications.show', $application)
-                ->with('error', 'This application cannot be edited.');
-        }
-
-        $this->applicationService->updateApplication($application, $request->validated());
-
-        return redirect()
-            ->route('customer.applications.edit', $application)
-            ->with('success', 'Application updated successfully.');
-    }
-
-    /**
-     * Save application as draft (AJAX).
-     */
-    public function saveDraft(Request $request, ?Application $application = null): JsonResponse
-    {
-        if ($application) {
-            $this->authorize('update', $application);
-
-            if (!$application->canBeEdited()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'This application cannot be edited.',
-                ], 422);
-            }
-
-            $application = $this->applicationService->saveDraft($application, $request->all());
-        } else {
-            $application = $this->applicationService->createApplication(
-                $request->all(),
-                Auth::user()
-            );
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Draft saved successfully.',
-            'application_id' => $application->id,
-            'updated_at' => $application->updated_at->format('M j, Y g:i A'),
-            'completion_percentage' => $this->applicationService->calculateCompletionPercentage($application),
-        ]);
-    }
-
-    /**
-     * Submit the application for review.
-     */
-    public function submit(Application $application): RedirectResponse
-    {
-        $this->authorize('update', $application);
-
-        try {
-            $this->applicationService->submitApplication($application);
-            $this->notificationService->sendSubmissionConfirmation($application);
-
-            return redirect()
-                ->route('customer.applications.show', $application)
-                ->with('success', 'Application submitted successfully! You will receive a confirmation email shortly.');
-        } catch (\Exception $e) {
-            return redirect()
-                ->route('customer.applications.edit', $application)
-                ->with('error', $e->getMessage());
-        }
-    }
-
-    /**
-     * Remove the specified application (draft only).
-     */
-    public function destroy(Application $application): RedirectResponse
-    {
-        $this->authorize('delete', $application);
-
-        if (!$application->isDraft()) {
-            return redirect()
-                ->route('customer.applications.index')
-                ->with('error', 'Only draft applications can be deleted.');
-        }
-
-        $application->delete();
-
-        return redirect()
-            ->route('customer.applications.index')
-            ->with('success', 'Application deleted successfully.');
     }
 }

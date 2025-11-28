@@ -129,17 +129,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifications', [CustomerDashboardController::class, 'notifications'])->name('notifications');
 
-        // Applications
-        Route::resource('applications', ApplicationController::class);
-        Route::post('/applications/{application}/save-draft', [ApplicationController::class, 'saveDraft'])->name('applications.save-draft');
-        Route::post('/applications/{application}/submit', [ApplicationController::class, 'submit'])->name('applications.submit');
+        // Applications (customers can only create and view, not edit or delete)
+        Route::resource('applications', ApplicationController::class)->only(['index', 'create', 'store', 'show']);
 
-        // Documents
-        Route::post('/applications/{application}/documents', [DocumentController::class, 'store'])->name('documents.store');
+        // Documents (view and download only)
         Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
         Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
-        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
-        Route::get('/documents/{document}/history', [DocumentController::class, 'history'])->name('documents.history');
-        Route::post('/documents/{document}/reupload', [DocumentController::class, 'reupload'])->name('documents.reupload');
     });
 });

@@ -24,46 +24,34 @@ class ApplicationRequest extends FormRequest
     public function rules(): array
     {
         $applicationId = $this->route('application')?->id;
-        $isSubmitting = $this->boolean('submit', false);
 
-        // Base rules - always applied
+        // All fields are nullable - validation is relaxed for easier form submission
         $rules = [
             // Basic Information
-            'vehicle_rc' => [
-                $isSubmitting ? 'required' : 'nullable',
-                'string',
-                'max:20',
-                'regex:/^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/i',
-                Rule::unique('vehicle_details', 'vehicle_rc')->ignore($applicationId, 'application_id'),
-            ],
-            'insurance_policy' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:50'],
-            'insurance_expiry' => ['nullable', 'date', 'after:today'],
-            'pucc_number' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:30'],
-            'pucc_expiry' => ['nullable', 'date', 'after:today'],
-            'aadhar_number' => [$isSubmitting ? 'required' : 'nullable', 'digits:12'],
+            'vehicle_rc' => ['nullable', 'string', 'max:50'],
+            'insurance_policy' => ['nullable', 'string', 'max:50'],
+            'insurance_expiry' => ['nullable', 'date'],
+            'pucc_number' => ['nullable', 'string', 'max:30'],
+            'pucc_expiry' => ['nullable', 'date'],
+            'aadhar_number' => ['nullable', 'string', 'max:12'],
 
             // Ownership Details
-            'owner_name' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:100'],
+            'owner_name' => ['nullable', 'string', 'max:100'],
             'driver_name' => ['nullable', 'string', 'max:100'],
             'co_owner_name' => ['nullable', 'string', 'max:100'],
-            'mobile_number' => [$isSubmitting ? 'required' : 'nullable', 'digits:10'],
-            'location' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:255'],
+            'mobile_number' => ['nullable', 'string', 'max:10'],
+            'location' => ['nullable', 'string', 'max:255'],
 
             // Vehicle Details
-            'city' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:100'],
-            'state' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:100'],
-            'vehicle_number' => [$isSubmitting ? 'required' : 'nullable', 'string', 'max:20'],
-            'chassis_number' => [
-                $isSubmitting ? 'required' : 'nullable',
-                'string',
-                'regex:/^[A-Z0-9]{17}$/i',
-            ],
-            'engine_number' => [
-                $isSubmitting ? 'required' : 'nullable',
-                'string',
-                'regex:/^[A-Z0-9]{6,20}$/i',
-            ],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'vehicle_number' => ['nullable', 'string', 'max:20'],
+            'chassis_number' => ['nullable', 'string', 'max:17'],
+            'engine_number' => ['nullable', 'string', 'max:20'],
             'registration_form_number' => ['nullable', 'string', 'max:30'],
+
+            // Document uploads
+            'documents.*' => ['nullable', 'file', 'max:10240'], // 10MB max
         ];
 
         return $rules;

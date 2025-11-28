@@ -199,7 +199,12 @@
         </div>
         <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
             <button type="button" onclick="goToStep(2)" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition">← Back</button>
-            <button type="button" onclick="validateAndNext(4)" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">Next: Upload Documents →</button>
+            <div class="space-x-4">
+                @if(!$application)
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition">Create Application</button>
+                @endif
+                <button type="button" onclick="validateAndNext(4)" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">Next: Upload Documents →</button>
+            </div>
         </div>
     </div>
 </div>
@@ -211,33 +216,91 @@
             <h2 class="text-lg font-semibold text-gray-900">Step 4: Upload Documents</h2>
             <p class="text-sm text-gray-500">Upload all required documents (JPG, PNG up to 5MB or PDF up to 10MB)</p>
         </div>
-        @if($application)
         <div class="p-6 space-y-6">
-            @include('customer.applications._upload_field', ['category' => 'vehicle_rc', 'label' => 'Vehicle RC Document', 'description' => 'Upload your Vehicle Registration Certificate', 'existingDoc' => $documents->get('vehicle_rc')?->first(), 'required' => true])
-            @include('customer.applications._upload_field', ['category' => 'insurance', 'label' => 'Insurance Document', 'description' => 'Upload your vehicle insurance policy', 'existingDoc' => $documents->get('insurance')?->first(), 'required' => true])
-            @include('customer.applications._upload_field', ['category' => 'pucc', 'label' => 'PUCC/Freight Receipt', 'description' => 'Upload your Pollution Under Control Certificate', 'existingDoc' => $documents->get('pucc')?->first(), 'required' => true])
-            @include('customer.applications._upload_field', ['category' => 'aadhar', 'label' => 'Aadhar Card', 'description' => 'Upload your Aadhar Card (front and back)', 'existingDoc' => $documents->get('aadhar')?->first(), 'required' => true])
-            @include('customer.applications._upload_field', ['category' => 'owner_photo', 'label' => 'Photo of Owner/Driver', 'description' => 'Upload a recent passport size photo', 'existingDoc' => $documents->get('owner_photo')?->first(), 'required' => true])
+            <!-- Document Upload Fields - Simple file inputs for form submission -->
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Vehicle RC Document *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your Vehicle Registration Certificate</p>
+                <input type="file" name="documents[vehicle_rc]" accept="image/jpeg,image/png,image/jpg,application/pdf"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('vehicle_rc')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('vehicle_rc')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Insurance Document *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your vehicle insurance policy</p>
+                <input type="file" name="documents[insurance]" accept="image/jpeg,image/png,image/jpg,application/pdf"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('insurance')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('insurance')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">PUCC/Freight Receipt *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your Pollution Under Control Certificate</p>
+                <input type="file" name="documents[pucc]" accept="image/jpeg,image/png,image/jpg,application/pdf"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('pucc')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('pucc')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Aadhar Card *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your Aadhar Card (front and back)</p>
+                <input type="file" name="documents[aadhar]" accept="image/jpeg,image/png,image/jpg,application/pdf"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('aadhar')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('aadhar')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Photo of Owner/Driver *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload a recent passport size photo</p>
+                <input type="file" name="documents[owner_photo]" accept="image/jpeg,image/png,image/jpg"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('owner_photo')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('owner_photo')->first()->original_filename }}</p>
+                @endif
+            </div>
+
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-2">Vehicle Photos (4 Sides) *</h3>
                 <p class="text-sm text-gray-500 mb-4">Upload photos of your vehicle from all 4 sides</p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @include('customer.applications._upload_field', ['category' => 'vehicle_photo', 'label' => 'Front View', 'description' => 'Vehicle front photo', 'existingDoc' => $documents->get('vehicle_photo')?->where('label', 'front')->first(), 'required' => true, 'photoLabel' => 'front', 'compact' => true])
-                    @include('customer.applications._upload_field', ['category' => 'vehicle_photo', 'label' => 'Back View', 'description' => 'Vehicle back photo', 'existingDoc' => $documents->get('vehicle_photo')?->where('label', 'back')->first(), 'required' => true, 'photoLabel' => 'back', 'compact' => true])
-                    @include('customer.applications._upload_field', ['category' => 'vehicle_photo', 'label' => 'Left Side', 'description' => 'Vehicle left side photo', 'existingDoc' => $documents->get('vehicle_photo')?->where('label', 'left_side')->first(), 'required' => true, 'photoLabel' => 'left_side', 'compact' => true])
-                    @include('customer.applications._upload_field', ['category' => 'vehicle_photo', 'label' => 'Right Side', 'description' => 'Vehicle right side photo', 'existingDoc' => $documents->get('vehicle_photo')?->where('label', 'right_side')->first(), 'required' => true, 'photoLabel' => 'right_side', 'compact' => true])
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Front View</label>
+                        <input type="file" name="documents[vehicle_photo_front]" accept="image/jpeg,image/png,image/jpg"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Back View</label>
+                        <input type="file" name="documents[vehicle_photo_back]" accept="image/jpeg,image/png,image/jpg"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Left Side</label>
+                        <input type="file" name="documents[vehicle_photo_left]" accept="image/jpeg,image/png,image/jpg"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Right Side</label>
+                        <input type="file" name="documents[vehicle_photo_right]" accept="image/jpeg,image/png,image/jpg"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    </div>
                 </div>
             </div>
-        </div>
-        @else
-        <div class="p-6">
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
-                <svg class="w-12 h-12 text-yellow-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                <h3 class="text-lg font-medium text-yellow-800 mb-2">Save Application First</h3>
-                <p class="text-yellow-700">Please create the application first. You can then upload documents after the application is saved.</p>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p class="text-sm text-blue-700">
+                    <strong>Note:</strong> Documents are optional during creation. You can upload them now or add them later after the application is created.
+                </p>
             </div>
         </div>
-        @endif
         <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
             <button type="button" onclick="goToStep(3)" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition">← Back</button>
             <div class="space-x-4">
@@ -251,3 +314,269 @@
         </div>
     </div>
 </div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300">
+    <div id="toast-container" class="bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center max-w-md">
+        <svg id="toast-icon" class="w-6 h-6 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+        </svg>
+        <span id="toast-message" class="font-medium">Please fill all required fields</span>
+    </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+let completedSteps = [];
+
+// Toast notification function
+function showToast(message, type = 'error') {
+    const toast = document.getElementById('toast');
+    const toastContainer = document.getElementById('toast-container');
+    const toastMessage = document.getElementById('toast-message');
+    const toastIcon = document.getElementById('toast-icon');
+    
+    toastMessage.textContent = message;
+    
+    // Change styling based on type
+    if (type === 'error') {
+        toastContainer.className = 'bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center max-w-md';
+        toastIcon.innerHTML = '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>';
+    } else if (type === 'success') {
+        toastContainer.className = 'bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center max-w-md';
+        toastIcon.innerHTML = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>';
+    }
+    
+    // Show toast with animation
+    toast.classList.remove('hidden');
+    toast.classList.add('animate-slide-in');
+    
+    // Auto hide after 4 seconds
+    setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('animate-slide-in');
+    }, 4000);
+}
+
+// Validate current step
+function validateCurrentStep(step) {
+    const stepElement = document.getElementById(`step-${step}`);
+    const requiredFields = stepElement.querySelectorAll('[data-required="true"]');
+    let isValid = true;
+    let firstInvalidField = null;
+    let emptyFieldsCount = 0;
+    
+    // Clear previous errors
+    stepElement.querySelectorAll('.field-error').forEach(error => {
+        error.classList.add('hidden');
+        error.textContent = '';
+    });
+    
+    stepElement.querySelectorAll('input').forEach(input => {
+        input.classList.remove('border-red-500', 'border-green-500');
+    });
+    
+    requiredFields.forEach(field => {
+        const value = field.value.trim();
+        const errorElement = field.parentElement.querySelector('.field-error');
+        
+        // Check if field is empty
+        if (!value) {
+            isValid = false;
+            emptyFieldsCount++;
+            if (!firstInvalidField) firstInvalidField = field;
+            field.classList.add('border-red-500');
+            if (errorElement) {
+                errorElement.textContent = 'This field is required';
+                errorElement.classList.remove('hidden');
+            }
+            return;
+        }
+        
+        // Check pattern validation
+        const pattern = field.dataset.pattern;
+        if (pattern && !new RegExp(pattern).test(value)) {
+            isValid = false;
+            if (!firstInvalidField) firstInvalidField = field;
+            field.classList.add('border-red-500');
+            if (errorElement) {
+                errorElement.textContent = field.dataset.patternMsg || 'Invalid format';
+                errorElement.classList.remove('hidden');
+            }
+        } else {
+            field.classList.add('border-green-500');
+        }
+    });
+    
+    if (!isValid && firstInvalidField) {
+        firstInvalidField.focus();
+        if (emptyFieldsCount > 0) {
+            showToast(`Please fill all ${emptyFieldsCount} required field(s) before proceeding to the next step.`, 'error');
+        } else {
+            showToast('Please correct the invalid fields before proceeding.', 'error');
+        }
+    }
+    
+    return isValid;
+}
+
+// Validate and move to next step
+function validateAndNext(nextStep) {
+    if (validateCurrentStep(currentStep)) {
+        // Mark current step as completed
+        if (!completedSteps.includes(currentStep)) {
+            completedSteps.push(currentStep);
+        }
+        
+        currentStep = nextStep;
+        updateStepUI();
+        showToast('Step completed successfully!', 'success');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+// Go to specific step
+function goToStep(step) {
+    if (step < currentStep || completedSteps.includes(step - 1) || step === 1) {
+        currentStep = step;
+        updateStepUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+        showToast('Please complete the previous steps first.', 'error');
+    }
+}
+
+// Update step UI
+function updateStepUI() {
+    for (let i = 1; i <= totalSteps; i++) {
+        const circle = document.getElementById(`circle-${i}`);
+        const label = document.getElementById(`label-${i}`);
+        const progress = document.getElementById(`progress-${i}`);
+        
+        if (completedSteps.includes(i)) {
+            circle.className = 'step-circle w-10 h-10 rounded-full flex items-center justify-center bg-green-500 text-white font-semibold';
+            circle.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>';
+            label.className = 'ml-2 text-sm font-medium text-green-600';
+            if (progress) progress.style.width = '100%';
+        } else if (i === currentStep) {
+            circle.className = 'step-circle w-10 h-10 rounded-full flex items-center justify-center bg-blue-600 text-white font-semibold';
+            circle.textContent = i;
+            label.className = 'ml-2 text-sm font-medium text-gray-900';
+            if (progress) progress.style.width = '0%';
+        } else {
+            circle.className = 'step-circle w-10 h-10 rounded-full flex items-center justify-center bg-gray-200 text-gray-600 font-semibold';
+            circle.textContent = i;
+            label.className = 'ml-2 text-sm font-medium text-gray-500';
+            if (progress) progress.style.width = '0%';
+        }
+    }
+    
+    for (let i = 1; i <= totalSteps; i++) {
+        const content = document.getElementById(`step-${i}`);
+        if (i === currentStep) {
+            content.classList.remove('hidden');
+        } else {
+            content.classList.add('hidden');
+        }
+    }
+}
+
+// Step indicator click handlers
+document.querySelectorAll('.step-indicator').forEach(indicator => {
+    indicator.addEventListener('click', () => {
+        const step = parseInt(indicator.dataset.step);
+        goToStep(step);
+    });
+});
+
+// Real-time validation on blur
+document.querySelectorAll('input[data-required="true"]').forEach(input => {
+    input.addEventListener('blur', () => {
+        const value = input.value.trim();
+        const errorElement = input.parentElement.querySelector('.field-error');
+        
+        input.classList.remove('border-red-500', 'border-green-500');
+        if (errorElement) errorElement.classList.add('hidden');
+        
+        if (!value) {
+            input.classList.add('border-red-500');
+            if (errorElement) {
+                errorElement.textContent = 'This field is required';
+                errorElement.classList.remove('hidden');
+            }
+        } else {
+            const pattern = input.dataset.pattern;
+            if (pattern && !new RegExp(pattern).test(value)) {
+                input.classList.add('border-red-500');
+                if (errorElement) {
+                    errorElement.textContent = input.dataset.patternMsg || 'Invalid format';
+                    errorElement.classList.remove('hidden');
+                }
+            } else {
+                input.classList.add('border-green-500');
+            }
+        }
+    });
+});
+
+// Auto-save and draft functionality
+@if($application)
+let saveTimeout;
+const form = document.getElementById('applicationForm');
+
+function saveDraft() {
+    const formData = new FormData(form);
+    
+    fetch('{{ route("customer.applications.save-draft", $application) }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Draft saved successfully!', 'success');
+        } else {
+            showToast('Failed to save draft. Please try again.', 'error');
+        }
+    })
+    .catch(() => {
+        showToast('Failed to save draft. Please try again.', 'error');
+    });
+}
+
+// Auto-save every 30 seconds
+form.addEventListener('input', () => {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(saveDraft, 30000);
+});
+
+// Warn before leaving with unsaved changes
+let formChanged = false;
+form.addEventListener('change', () => { formChanged = true; });
+window.addEventListener('beforeunload', (e) => {
+    if (formChanged) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+form.addEventListener('submit', () => { formChanged = false; });
+@endif
+
+// Initialize
+updateStepUI();
+</script>
+
+<style>
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+</style>
