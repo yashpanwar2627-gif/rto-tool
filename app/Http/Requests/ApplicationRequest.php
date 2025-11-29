@@ -49,9 +49,12 @@ class ApplicationRequest extends FormRequest
             'chassis_number' => ['nullable', 'string', 'max:17'],
             'engine_number' => ['nullable', 'string', 'max:20'],
             'registration_form_number' => ['nullable', 'string', 'max:30'],
+            'tax_receipt_number' => ['nullable', 'string', 'max:50'],
+            'latitude' => ['nullable', 'numeric'],
+            'longitude' => ['nullable', 'numeric'],
 
             // Document uploads
-            'documents.*' => ['nullable', 'file', 'max:10240'], // 10MB max
+            'documents.*' => ['nullable', 'file', 'max:51200'], // 50MB max for videos
         ];
 
         return $rules;
@@ -100,7 +103,8 @@ class ApplicationRequest extends FormRequest
             'vehicle_number' => 'Vehicle Number',
             'chassis_number' => 'Chassis Number',
             'engine_number' => 'Engine Number',
-            'registration_form_number' => 'Registration Form Number',
+            'registration_form_number' => 'Registered Phone No',
+            'tax_receipt_number' => 'Tax Receipt Number',
         ];
     }
 

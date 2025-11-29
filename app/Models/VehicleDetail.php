@@ -32,6 +32,9 @@ class VehicleDetail extends Model
         'chassis_number',
         'engine_number',
         'registration_form_number',
+        'tax_receipt_number',
+        'latitude',
+        'longitude',
     ];
 
     protected $casts = [

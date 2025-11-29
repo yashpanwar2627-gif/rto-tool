@@ -70,8 +70,9 @@
                     <textarea 
                         id="address" 
                         name="address" 
-                        rows="3"
-                        class="input @error('address') input-error @enderror" 
+                        rows="6"
+                        style="min-height: 120px; height: auto; overflow: visible;"
+                        class="input @error('address') input-error @enderror w-full" 
                         placeholder="Your address"
                     >{{ old('address', $user->address) }}</textarea>
                     @error('address')

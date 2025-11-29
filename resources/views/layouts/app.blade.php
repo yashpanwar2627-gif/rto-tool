@@ -25,6 +25,7 @@
                         </a>
                     </div>
                     <div class="flex items-center space-x-4">
+                        <a href="{{ route('dashboard') }}" class="text-sm text-gray-600 hover:text-gray-900">Dashboard</a>
                         <span class="text-sm text-gray-600">{{ auth()->user()->name }}</span>
                         <a href="{{ route('profile') }}" class="text-sm text-gray-600 hover:text-gray-900">Profile</a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">

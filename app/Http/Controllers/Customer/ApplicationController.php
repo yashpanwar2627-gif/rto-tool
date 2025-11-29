@@ -75,6 +75,9 @@ class ApplicationController extends Controller
             'pucc' => ['category' => 'pucc', 'label' => null],
             'aadhar' => ['category' => 'aadhar', 'label' => null],
             'owner_photo' => ['category' => 'owner_photo', 'label' => null],
+            'driver_photo' => ['category' => 'driver_photo', 'label' => null],
+            'tax_receipt' => ['category' => 'tax_receipt', 'label' => null],
+            'chassis_video' => ['category' => 'chassis_video', 'label' => null],
             'vehicle_photo_front' => ['category' => 'vehicle_photo', 'label' => 'front'],
             'vehicle_photo_back' => ['category' => 'vehicle_photo', 'label' => 'back'],
             'vehicle_photo_left' => ['category' => 'vehicle_photo', 'label' => 'left_side'],
@@ -111,5 +114,78 @@ class ApplicationController extends Controller
             'documentsByCategory' => $documentsByCategory,
             'completionPercentage' => $completionPercentage,
         ]);
+    }
+
+    /**
+     * Show the form for editing the specified application.
+     */
+    public function edit(Application $application): View|RedirectResponse
+    {
+        $this->authorize('update', $application);
+
+        if (!$application->canBeEdited()) {
+            return redirect()
+                ->route('customer.applications.show', $application)
+                ->with('error', 'This application cannot be edited.');
+        }
+
+        $application->load(['vehicleDetail', 'documents']);
+        $documentsByCategory = $this->documentService->getDocumentsByCategory($application);
+
+        return view('customer.applications.edit', [
+            'application' => $application,
+            'documentsByCategory' => $documentsByCategory,
+        ]);
+    }
+
+    /**
+     * Update the specified application.
+     */
+    public function update(ApplicationRequest $request, Application $application): RedirectResponse
+    {
+        $this->authorize('update', $application);
+
+        if (!$application->canBeEdited()) {
+            return redirect()
+                ->route('customer.applications.show', $application)
+                ->with('error', 'This application cannot be edited.');
+        }
+
+        $this->applicationService->updateApplication($application, $request->validated());
+
+        // Handle document uploads if any
+        if ($request->hasFile('documents')) {
+            $this->handleDocumentUploads($request, $application);
+        }
+
+        return redirect()
+            ->route('customer.applications.show', $application)
+            ->with('success', 'Application updated successfully!');
+    }
+
+    /**
+     * Submit the application for review.
+     */
+    public function submit(Application $application): RedirectResponse
+    {
+        $this->authorize('update', $application);
+
+        if (!$application->canBeSubmitted()) {
+            return redirect()
+                ->route('customer.applications.show', $application)
+                ->with('error', 'This application cannot be submitted.');
+        }
+
+        try {
+            $this->applicationService->submitApplication($application);
+
+            return redirect()
+                ->route('customer.applications.show', $application)
+                ->with('success', 'Application submitted successfully! It is now under review.');
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('customer.applications.show', $application)
+                ->with('error', $e->getMessage());
+        }
     }
 }

@@ -48,6 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'phone',
         'address',
         'email_verified_at',
+        'email_verified',
         'last_login_at',
         'last_login_ip',
     ];
@@ -71,6 +72,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_verified' => 'boolean',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -159,10 +161,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Check if user email is verified.
+     * Returns true if either email_verified_at is set OR email_verified is 1
      */
     public function isVerified(): bool
     {
-        return $this->email_verified_at !== null;
+        return $this->email_verified_at !== null || $this->email_verified == 1;
     }
 
     /**

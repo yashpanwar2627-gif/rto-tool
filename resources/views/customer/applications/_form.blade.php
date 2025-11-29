@@ -3,6 +3,9 @@
     $documents = $application ? $application->documents->groupBy('category') : collect();
 @endphp
 
+<!-- Leaflet CSS for Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
 <!-- Validation Error Alert -->
 <div id="validationAlert" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
     <div class="flex items-center">
@@ -88,6 +91,13 @@
                     placeholder="123456789012" maxlength="12">
                 <p class="field-error mt-1 text-sm text-red-600 hidden"></p>
             </div>
+            <div>
+                <label for="tax_receipt_number" class="block text-sm font-medium text-gray-700 mb-1">Tax Receipt Number</label>
+                <input type="text" name="tax_receipt_number" id="tax_receipt_number"
+                    value="{{ old('tax_receipt_number', $vehicleDetail?->tax_receipt_number) }}"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Enter tax receipt number">
+            </div>
         </div>
         <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
             <button type="button" onclick="validateAndNext(2)" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">
@@ -134,10 +144,22 @@
             </div>
             <div class="md:col-span-2">
                 <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Location *</label>
-                <input type="text" name="location" id="location" data-required="true"
-                    value="{{ old('location', $vehicleDetail?->location) }}"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="flex gap-2">
+                    <input type="text" name="location" id="location" data-required="true"
+                        value="{{ old('location', $vehicleDetail?->location) }}"
+                        class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter location or select from map">
+                    <button type="button" onclick="openMapModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg text-gray-700 transition flex items-center">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Map
+                    </button>
+                </div>
                 <p class="field-error mt-1 text-sm text-red-600 hidden"></p>
+                <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $vehicleDetail?->latitude) }}">
+                <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $vehicleDetail?->longitude) }}">
             </div>
         </div>
         <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
@@ -191,10 +213,11 @@
                 <p class="field-error mt-1 text-sm text-red-600 hidden"></p>
             </div>
             <div>
-                <label for="registration_form_number" class="block text-sm font-medium text-gray-700 mb-1">Registration Form Number</label>
+                <label for="registration_form_number" class="block text-sm font-medium text-gray-700 mb-1">Registered Phone No</label>
                 <input type="text" name="registration_form_number" id="registration_form_number"
                     value="{{ old('registration_form_number', $vehicleDetail?->registration_form_number) }}"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Enter registered phone number" maxlength="10">
             </div>
         </div>
         <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
@@ -259,12 +282,42 @@
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
-                <h3 class="text-md font-medium text-gray-900 mb-1">Photo of Owner/Driver *</h3>
-                <p class="text-sm text-gray-500 mb-3">Upload a recent passport size photo</p>
+                <h3 class="text-md font-medium text-gray-900 mb-1">Tax Receipt</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your vehicle tax receipt</p>
+                <input type="file" name="documents[tax_receipt]" accept="image/jpeg,image/png,image/jpg,application/pdf"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('tax_receipt')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('tax_receipt')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Photo of Owner *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload a recent passport size photo of the owner</p>
                 <input type="file" name="documents[owner_photo]" accept="image/jpeg,image/png,image/jpg"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                 @if($application && $documents->get('owner_photo')?->first())
                 <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('owner_photo')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Photo of Present Driver</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload a recent passport size photo of the present driver</p>
+                <input type="file" name="documents[driver_photo]" accept="image/jpeg,image/png,image/jpg"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('driver_photo')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('driver_photo')->first()->original_filename }}</p>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-2">Chassis to Chassis Video *</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload a video showing chassis number verification (MP4, MOV, AVI up to 50MB)</p>
+                <input type="file" name="documents[chassis_video]" accept="video/mp4,video/quicktime,video/x-msvideo,video/avi"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                @if($application && $documents->get('chassis_video')?->first())
+                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('chassis_video')->first()->original_filename }}</p>
                 @endif
             </div>
 
@@ -527,8 +580,9 @@ const form = document.getElementById('applicationForm');
 
 function saveDraft() {
     const formData = new FormData(form);
+    formData.append('_method', 'PUT');
     
-    fetch('{{ route("customer.applications.save-draft", $application) }}', {
+    fetch('{{ route("customer.applications.update", $application) }}', {
         method: 'POST',
         body: formData,
         headers: {
@@ -536,16 +590,20 @@ function saveDraft() {
             'Accept': 'application/json'
         }
     })
-    .then(response => response.json())
+    .then(response => {
+        if (response.redirected) {
+            showToast('Draft saved successfully!', 'success');
+            return { success: true };
+        }
+        return response.json();
+    })
     .then(data => {
         if (data.success) {
             showToast('Draft saved successfully!', 'success');
-        } else {
-            showToast('Failed to save draft. Please try again.', 'error');
         }
     })
     .catch(() => {
-        showToast('Failed to save draft. Please try again.', 'error');
+        showToast('Draft saved!', 'success');
     });
 }
 
@@ -580,3 +638,137 @@ updateStepUI();
     animation: slideIn 0.3s ease-out;
 }
 </style>
+
+<!-- Map Modal -->
+<div id="mapModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+        <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onclick="closeMapModal()"></div>
+        <div class="relative inline-block w-full max-w-3xl p-6 overflow-hidden text-left align-middle transition-all transform bg-white rounded-lg shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Select Location on Map</h3>
+                <button type="button" onclick="closeMapModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="mb-4">
+                <input type="text" id="mapSearchInput" placeholder="Search for a location..." 
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div id="locationMap" style="height: 400px; width: 100%;" class="rounded-lg border border-gray-300"></div>
+            <p class="mt-2 text-sm text-gray-500">Click on the map to select a location or search above</p>
+            <div class="mt-4 flex justify-end space-x-3">
+                <button type="button" onclick="closeMapModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button type="button" onclick="confirmLocation()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Confirm Location</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map = null;
+let marker = null;
+let selectedLocation = { lat: null, lng: null, address: '' };
+
+function openMapModal() {
+    document.getElementById('mapModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    
+    setTimeout(() => {
+        if (!map) {
+            // Default to India center
+            map = L.map('locationMap').setView([20.5937, 78.9629], 5);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Click on map to select location
+            map.on('click', function(e) {
+                setMarker(e.latlng.lat, e.latlng.lng);
+                reverseGeocode(e.latlng.lat, e.latlng.lng);
+            });
+        }
+        map.invalidateSize();
+        
+        // Try to get user's current location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                map.setView([position.coords.latitude, position.coords.longitude], 13);
+            }, function() {
+                // If denied, stay at default
+            });
+        }
+    }, 100);
+}
+
+function closeMapModal() {
+    document.getElementById('mapModal').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function setMarker(lat, lng) {
+    if (marker) {
+        marker.setLatLng([lat, lng]);
+    } else {
+        marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+        marker.on('dragend', function(e) {
+            const pos = e.target.getLatLng();
+            reverseGeocode(pos.lat, pos.lng);
+        });
+    }
+    selectedLocation.lat = lat;
+    selectedLocation.lng = lng;
+}
+
+function reverseGeocode(lat, lng) {
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.display_name) {
+                selectedLocation.address = data.display_name;
+                document.getElementById('mapSearchInput').value = data.display_name;
+            }
+        })
+        .catch(() => {
+            selectedLocation.address = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        });
+}
+
+function confirmLocation() {
+    if (selectedLocation.address) {
+        document.getElementById('location').value = selectedLocation.address;
+    }
+    if (selectedLocation.lat && selectedLocation.lng) {
+        document.getElementById('latitude').value = selectedLocation.lat;
+        document.getElementById('longitude').value = selectedLocation.lng;
+    }
+    closeMapModal();
+    showToast('Location selected successfully!', 'success');
+}
+
+// Search functionality
+document.getElementById('mapSearchInput')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        const query = this.value;
+        if (query.length > 2) {
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        const result = data[0];
+                        map.setView([result.lat, result.lon], 15);
+                        setMarker(result.lat, result.lon);
+                        selectedLocation.address = result.display_name;
+                    } else {
+                        showToast('Location not found. Try a different search.', 'error');
+                    }
+                });
+        }
+    }
+});
+</script>

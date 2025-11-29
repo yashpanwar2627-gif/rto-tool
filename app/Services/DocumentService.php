@@ -14,10 +14,12 @@ class DocumentService
     // File size limits in bytes
     const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
     const MAX_PDF_SIZE = 10 * 1024 * 1024;  // 10MB
+    const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
 
     // Allowed file types
     const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/jpg'];
     const ALLOWED_PDF_TYPES = ['application/pdf'];
+    const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/avi'];
 
     /**
      * Upload a document for an application.
@@ -92,6 +94,17 @@ class DocumentService
                 return [
                     'valid' => false,
                     'error' => 'PDF file size must not exceed 10MB.',
+                ];
+            }
+            return ['valid' => true, 'error' => null];
+        }
+
+        // Check if it's a video
+        if (in_array($mimeType, self::ALLOWED_VIDEO_TYPES)) {
+            if ($size > self::MAX_VIDEO_SIZE) {
+                return [
+                    'valid' => false,
+                    'error' => 'Video file size must not exceed 50MB.',
                 ];
             }
             return ['valid' => true, 'error' => null];

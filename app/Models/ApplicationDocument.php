@@ -23,6 +23,9 @@ class ApplicationDocument extends Model
     const CATEGORY_AADHAR = 'aadhar';
     const CATEGORY_VEHICLE_PHOTO = 'vehicle_photo';
     const CATEGORY_OWNER_PHOTO = 'owner_photo';
+    const CATEGORY_DRIVER_PHOTO = 'driver_photo';
+    const CATEGORY_TAX_RECEIPT = 'tax_receipt';
+    const CATEGORY_CHASSIS_VIDEO = 'chassis_video';
 
     // Vehicle photo labels
     const LABEL_FRONT = 'front';
@@ -129,6 +132,9 @@ class ApplicationDocument extends Model
             self::CATEGORY_AADHAR,
             self::CATEGORY_VEHICLE_PHOTO,
             self::CATEGORY_OWNER_PHOTO,
+            self::CATEGORY_DRIVER_PHOTO,
+            self::CATEGORY_TAX_RECEIPT,
+            self::CATEGORY_CHASSIS_VIDEO,
         ];
     }
 

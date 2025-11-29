@@ -129,8 +129,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifications', [CustomerDashboardController::class, 'notifications'])->name('notifications');
 
-        // Applications (customers can only create and view, not edit or delete)
-        Route::resource('applications', ApplicationController::class)->only(['index', 'create', 'store', 'show']);
+        // Applications (customers can create, view, and edit draft applications)
+        Route::resource('applications', ApplicationController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+        Route::post('/applications/{application}/submit', [ApplicationController::class, 'submit'])->name('applications.submit');
 
         // Documents (view and download only)
         Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');

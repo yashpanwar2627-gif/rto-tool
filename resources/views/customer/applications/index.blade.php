@@ -68,8 +68,15 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {{ $application->updated_at->format('M j, Y') }}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
                         <a href="{{ route('customer.applications.show', $application) }}" class="text-blue-600 hover:text-blue-900">View</a>
+                        @if($application->status === 'draft')
+                        <a href="{{ route('customer.applications.edit', $application) }}" class="text-green-600 hover:text-green-900">Edit</a>
+                        <form action="{{ route('customer.applications.submit', $application) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to submit this application? You won\'t be able to edit it after submission.')">
+                            @csrf
+                            <button type="submit" class="text-orange-600 hover:text-orange-900">Submit</button>
+                        </form>
+                        @endif
                     </td>
                 </tr>
                 @empty

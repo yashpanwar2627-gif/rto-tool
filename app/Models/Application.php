@@ -103,4 +103,34 @@ class Application extends Model
             self::STATUS_REJECTED,
         ];
     }
+
+    /**
+     * Get the completion percentage of the application.
+     */
+    public function getCompletionPercentageAttribute(): int
+    {
+        $total = 0;
+        $completed = 0;
+
+        // Vehicle details (50%)
+        $total += 50;
+        if ($this->vehicleDetail) {
+            $fields = ['vehicle_rc', 'vehicle_number', 'owner_name', 'mobile_number', 'chassis_number', 'engine_number'];
+            $filledFields = 0;
+            foreach ($fields as $field) {
+                if (!empty($this->vehicleDetail->$field)) {
+                    $filledFields++;
+                }
+            }
+            $completed += (int) (($filledFields / count($fields)) * 50);
+        }
+
+        // Documents (50%)
+        $total += 50;
+        $requiredDocs = 6; // vehicle_rc, insurance, pucc, aadhar, owner_photo, vehicle_photo
+        $uploadedDocs = $this->documents()->whereNull('parent_document_id')->count();
+        $completed += (int) (min($uploadedDocs / $requiredDocs, 1) * 50);
+
+        return $total > 0 ? (int) (($completed / $total) * 100) : 0;
+    }
 }

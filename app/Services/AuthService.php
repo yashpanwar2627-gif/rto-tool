@@ -157,6 +157,12 @@ class AuthService
             ];
         }
 
+        // If email is verified but status is pending, auto-activate the account
+        if ($user->status === User::STATUS_PENDING && $user->isVerified()) {
+            $user->update(['status' => User::STATUS_ACTIVE]);
+            $user->refresh();
+        }
+
         // Check account status
         return match ($user->status) {
             User::STATUS_ACTIVE => [

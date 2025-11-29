@@ -7,12 +7,15 @@ use App\Http\Requests\DocumentUploadRequest;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
 use App\Services\DocumentService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
+    use AuthorizesRequests;
     public function __construct(
         protected DocumentService $documentService
     ) {}
@@ -64,7 +67,7 @@ class DocumentController extends Controller
     /**
      * Display/download the specified document.
      */
-    public function show(ApplicationDocument $document): Response
+    public function show(ApplicationDocument $document): BinaryFileResponse
     {
         $this->authorize('view', $document->application);
 
@@ -72,18 +75,19 @@ class DocumentController extends Controller
             abort(404, 'Document not found.');
         }
 
-        $content = Storage::disk('local')->get($document->file_path);
-        $mimeType = $document->file_type;
-
-        return response($content)
-            ->header('Content-Type', $mimeType)
-            ->header('Content-Disposition', 'inline; filename="' . $document->original_filename . '"');
+        return response()->file(
+            Storage::disk('local')->path($document->file_path),
+            [
+                'Content-Type' => $document->file_type,
+                'Content-Disposition' => 'inline; filename="' . $document->original_filename . '"',
+            ]
+        );
     }
 
     /**
      * Download the specified document.
      */
-    public function download(ApplicationDocument $document): Response
+    public function download(ApplicationDocument $document): StreamedResponse
     {
         $this->authorize('view', $document->application);
 

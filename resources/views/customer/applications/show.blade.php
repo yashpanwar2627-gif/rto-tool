@@ -136,11 +136,17 @@
                             </div>
                             <div class="flex items-center space-x-3">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
-                                    @if($document->status === 'pending') bg-yellow-100 text-yellow-800
+                                    @if($document->status === 'pending') bg-blue-100 text-blue-800
                                     @elseif($document->status === 'verified') bg-green-100 text-green-800
                                     @else bg-red-100 text-red-800
                                     @endif">
-                                    {{ ucfirst($document->status) }}
+                                    @if($document->status === 'pending')
+                                        Uploaded
+                                    @elseif($document->status === 'verified')
+                                        Verified
+                                    @else
+                                        {{ ucfirst($document->status) }}
+                                    @endif
                                 </span>
                                 <a href="{{ route('customer.documents.show', $document) }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">View</a>
                             </div>

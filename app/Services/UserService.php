@@ -77,6 +77,7 @@ class UserService
     {
         $user->update([
             'email_verified_at' => now(),
+            'email_verified' => true,
             'status' => User::STATUS_ACTIVE,
         ]);
 
