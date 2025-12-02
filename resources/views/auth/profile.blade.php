@@ -65,22 +65,6 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
-                    <label for="address" class="label">Address</label>
-                    <input 
-                        type="text" 
-                        id="address" 
-                        name="address" 
-                        value="{{ old('address', $user->address) }}"
-                        class="input @error('address') input-error @enderror" 
-                        placeholder="Your full address"
-                        {{ auth()->user()->isCustomer() ? 'required' : '' }}
-                    >
-                    @error('address')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="form-group">
                         <label for="state_id" class="label">State</label>
@@ -143,6 +127,22 @@
                         {{ auth()->user()->isCustomer() ? 'required' : '' }}
                     >
                     @error('pincode')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="address" class="label">Address</label>
+                    <input 
+                        type="text" 
+                        id="address" 
+                        name="address" 
+                        value="{{ old('address', $user->address) }}"
+                        class="input @error('address') input-error @enderror" 
+                        placeholder="Your full address"
+                        {{ auth()->user()->isCustomer() ? 'required' : '' }}
+                    >
+                    @error('address')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
@@ -333,21 +333,32 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Load Districts via AJAX
-    function loadDistricts(stateId) {
+    function loadDistricts(stateId, preselectedId = null) {
         districtOptions.innerHTML = '<div class="px-3 py-2 text-gray-500">Loading...</div>';
         
         fetch(`/api/districts?state_id=${stateId}`)
             .then(response => response.json())
-            .then(districts => {
+            .then(data => {
                 let html = '<div class="px-3 py-2 hover:bg-gray-100 cursor-pointer" data-value="">Select District</div>';
+                const districts = data.districts || data;
                 districts.forEach(district => {
                     html += `<div class="px-3 py-2 hover:bg-gray-100 cursor-pointer district-option" data-value="${district.id}">${district.name}</div>`;
+                    if (preselectedId && district.id == preselectedId) {
+                        districtSelectedText.textContent = district.name;
+                    }
                 });
                 districtOptions.innerHTML = html;
             })
             .catch(() => {
                 districtOptions.innerHTML = '<div class="px-3 py-2 hover:bg-gray-100 cursor-pointer" data-value="">Select District</div>';
             });
+    }
+    
+    // Load districts on page load if state is already selected
+    const initialStateId = stateInput.value;
+    const initialDistrictId = districtInput.value;
+    if (initialStateId) {
+        loadDistricts(initialStateId, initialDistrictId);
     }
 });
 </script>

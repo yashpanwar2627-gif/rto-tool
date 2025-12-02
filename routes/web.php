@@ -79,6 +79,9 @@ Route::middleware('auth')->group(function () {
     */
     Route::middleware(['role:' . User::ROLE_SUPER_ADMIN])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/api/district-users', [AdminDashboardController::class, 'getDistrictUsers'])->name('api.district-users');
+        Route::get('/api/state-stats', [AdminDashboardController::class, 'getStateStats'])->name('api.state-stats');
+        Route::get('/api/district-applications', [AdminDashboardController::class, 'getDistrictApplications'])->name('api.district-applications');
         Route::resource('users', UserController::class);
         
         // Application Management

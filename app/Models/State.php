@@ -35,4 +35,12 @@ class State extends Model
     {
         return $this->hasMany(District::class)->where('is_active', true);
     }
+
+    /**
+     * Get users belonging to this state.
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }

@@ -78,20 +78,12 @@
 
                 <div>
                     <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                    <input type="text" name="phone" id="phone" value="{{ old('phone') }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('phone') border-red-500 @enderror">
+                    <input type="text" name="phone" id="phone" value="{{ old('phone') }}" 
+                        pattern="[0-9]{10}" maxlength="10" placeholder="10 digit mobile number"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('phone') border-red-500 @enderror">
                     @error('phone')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
-                </div>
-
-                <div>
-                    <label for="partner_id" class="block text-sm font-medium text-gray-700 mb-1">Partner (Optional)</label>
-                    <select name="partner_id" id="partner_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">No Partner</option>
-                        @foreach($partners as $partner)
-                        <option value="{{ $partner->id }}" {{ old('partner_id') == $partner->id ? 'selected' : '' }}>{{ $partner->name }}</option>
-                        @endforeach
-                    </select>
                 </div>
 
                 <!-- State (for Partner role) -->

@@ -11,7 +11,7 @@
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStateUsers()">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-blue-100 text-blue-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -22,10 +22,15 @@
                     <p class="text-sm text-gray-600">Total Users</p>
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['total_users'] }}</p>
                 </div>
+                <div class="ml-auto">
+                    <svg class="w-5 h-5 text-gray-400 transform transition" id="stateUsersArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('active')">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-green-100 text-green-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -36,10 +41,15 @@
                     <p class="text-sm text-gray-600">Active Users</p>
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['active_users'] }}</p>
                 </div>
+                <div class="ml-auto">
+                    <svg class="w-5 h-5 text-gray-400 transform transition" id="activeArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('partners')">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-purple-100 text-purple-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -50,10 +60,15 @@
                     <p class="text-sm text-gray-600">Partners</p>
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['partners'] }}</p>
                 </div>
+                <div class="ml-auto">
+                    <svg class="w-5 h-5 text-gray-400 transform transition" id="partnersArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('applications')">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -63,6 +78,95 @@
                 <div class="ml-4">
                     <p class="text-sm text-gray-600">Applications</p>
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['applications'] }}</p>
+                </div>
+                <div class="ml-auto">
+                    <svg class="w-5 h-5 text-gray-400 transform transition" id="applicationsArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- State-wise Active Users (Hidden by default) -->
+    <div id="activeSection" class="hidden mb-8">
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-medium text-gray-900">Active Users by State</h2>
+                <button onclick="toggleStatsSection('active')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6" id="activeStatesContainer">
+                <p class="text-gray-500">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- State-wise Partners (Hidden by default) -->
+    <div id="partnersSection" class="hidden mb-8">
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-medium text-gray-900">Partners by State</h2>
+                <button onclick="toggleStatsSection('partners')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6" id="partnersStatesContainer">
+                <p class="text-gray-500">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- State-wise Applications (Hidden by default) -->
+    <div id="applicationsSection" class="hidden mb-8">
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-medium text-gray-900">Applications by State</h2>
+                <button onclick="toggleStatsSection('applications')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6" id="applicationsStatesContainer">
+                <p class="text-gray-500">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- State-wise Users (Hidden by default) -->
+    <div id="stateUsersSection" class="hidden mb-8">
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-medium text-gray-900">Users by State</h2>
+                <button onclick="toggleStateUsers()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach($usersByState as $state)
+                    <div class="bg-gray-50 rounded-lg p-4 cursor-pointer hover:bg-gray-100 transition state-card" data-state-id="{{ $state->id }}" onclick="toggleDistrictUsers({{ $state->id }}, '{{ $state->name }}')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">{{ $state->name }}</p>
+                                <p class="text-xs text-gray-500">Click to view districts</p>
+                            </div>
+                            <span class="px-3 py-1 text-lg font-bold bg-blue-100 text-blue-800 rounded-full">{{ $state->users_count }}</span>
+                        </div>
+                        <!-- District breakdown (hidden by default) -->
+                        <div class="district-breakdown hidden mt-4 pt-4 border-t border-gray-200 max-h-64 overflow-y-auto" id="districts-{{ $state->id }}">
+                            <p class="text-xs text-gray-500 mb-2">Loading districts...</p>
+                        </div>
+                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -176,4 +280,203 @@
         </div>
     </div>
 </div>
+
+<script>
+// All section types for accordion behavior
+const allSectionTypes = ['stateUsers', 'active', 'partners', 'applications'];
+
+function closeAllSections(exceptType = null) {
+    allSectionTypes.forEach(type => {
+        if (type === exceptType) return;
+        
+        const sectionId = type === 'stateUsers' ? 'stateUsersSection' : type + 'Section';
+        const arrowId = type === 'stateUsers' ? 'stateUsersArrow' : type + 'Arrow';
+        
+        const section = document.getElementById(sectionId);
+        const arrow = document.getElementById(arrowId);
+        
+        if (section && !section.classList.contains('hidden')) {
+            section.classList.add('hidden');
+        }
+        if (arrow) {
+            arrow.classList.remove('rotate-180');
+        }
+    });
+}
+
+function toggleStateUsers() {
+    const section = document.getElementById('stateUsersSection');
+    const arrow = document.getElementById('stateUsersArrow');
+    
+    if (section.classList.contains('hidden')) {
+        closeAllSections('stateUsers');
+        section.classList.remove('hidden');
+        arrow.classList.add('rotate-180');
+    } else {
+        section.classList.add('hidden');
+        arrow.classList.remove('rotate-180');
+    }
+}
+
+function toggleStatsSection(type) {
+    const section = document.getElementById(type + 'Section');
+    const arrow = document.getElementById(type + 'Arrow');
+    const container = document.getElementById(type + 'StatesContainer');
+    
+    if (section.classList.contains('hidden')) {
+        closeAllSections(type);
+        section.classList.remove('hidden');
+        arrow.classList.add('rotate-180');
+        loadStateStats(type, container);
+    } else {
+        section.classList.add('hidden');
+        arrow.classList.remove('rotate-180');
+    }
+}
+
+function loadStateStats(type, container) {
+    container.innerHTML = '<p class="text-gray-500">Loading...</p>';
+    
+    fetch(`/admin/api/state-stats?type=${type}`, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('HTTP error! status: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('State stats data:', data);
+            if (data.states && data.states.length > 0) {
+                let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
+                data.states.forEach(state => {
+                    const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
+                                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                                   'bg-yellow-100 text-yellow-800';
+                    
+                    // Partners don't have districts, so make them non-clickable for districts
+                    if (type === 'partners') {
+                        html += `
+                            <a href="/admin/users?role=partner&state_id=${state.id}" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition block">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">${state.name}</p>
+                                        <p class="text-xs text-gray-500">Click to view partners</p>
+                                    </div>
+                                    <span class="px-3 py-1 text-lg font-bold ${bgColor} rounded-full">${state.count}</span>
+                                </div>
+                            </a>
+                        `;
+                    } else {
+                        html += `
+                            <div class="bg-gray-50 rounded-lg p-4 cursor-pointer hover:bg-gray-100 transition" onclick="toggleTypeDistricts('${type}', ${state.id}, '${state.name}', this)">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">${state.name}</p>
+                                        <p class="text-xs text-gray-500">Click to view districts</p>
+                                    </div>
+                                    <span class="px-3 py-1 text-lg font-bold ${bgColor} rounded-full">${state.count}</span>
+                                </div>
+                                <div class="district-breakdown hidden mt-4 pt-4 border-t border-gray-200 max-h-64 overflow-y-auto" id="${type}-districts-${state.id}">
+                                    <p class="text-xs text-gray-500">Loading districts...</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p class="text-gray-500">No data found</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading state stats:', error);
+            container.innerHTML = '<p class="text-red-500">Error loading data: ' + error.message + '</p>';
+        });
+}
+
+function toggleTypeDistricts(type, stateId, stateName, element) {
+    const districtDiv = document.getElementById(type + '-districts-' + stateId);
+    
+    if (districtDiv.classList.contains('hidden')) {
+        districtDiv.classList.remove('hidden');
+        districtDiv.innerHTML = '<p class="text-xs text-gray-500">Loading districts...</p>';
+        
+        let url = type === 'applications' 
+            ? `/admin/api/district-applications?state_name=${encodeURIComponent(stateName)}`
+            : `/admin/api/district-users?state_id=${stateId}&type=${type}`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.districts && data.districts.length > 0) {
+                    const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
+                                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                                   'bg-yellow-100 text-yellow-800';
+                    let html = '<div class="space-y-2">';
+                    data.districts.forEach(district => {
+                        const count = district.users_count !== undefined ? district.users_count : district.count;
+                        const link = type === 'applications' 
+                            ? `/admin/applications?city=${encodeURIComponent(district.name)}`
+                            : `/admin/users?district_id=${district.id}`;
+                        html += `
+                            <a href="${link}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
+                                <span class="text-sm text-gray-700">${district.name}</span>
+                                <span class="px-2 py-0.5 text-xs font-medium ${bgColor} rounded-full">${count}</span>
+                            </a>
+                        `;
+                    });
+                    html += '</div>';
+                    districtDiv.innerHTML = html;
+                } else {
+                    districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
+                }
+            })
+            .catch(error => {
+                districtDiv.innerHTML = '<p class="text-xs text-red-500">Error loading districts</p>';
+            });
+    } else {
+        districtDiv.classList.add('hidden');
+    }
+}
+
+function toggleDistrictUsers(stateId, stateName) {
+    const districtDiv = document.getElementById('districts-' + stateId);
+    
+    if (districtDiv.classList.contains('hidden')) {
+        districtDiv.classList.remove('hidden');
+        districtDiv.innerHTML = '<p class="text-xs text-gray-500">Loading districts...</p>';
+        
+        fetch(`/admin/api/district-users?state_id=${stateId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.districts && data.districts.length > 0) {
+                    let html = '<div class="space-y-2">';
+                    data.districts.forEach(district => {
+                        html += `
+                            <a href="/admin/users?district_id=${district.id}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
+                                <span class="text-sm text-gray-700">${district.name}</span>
+                                <span class="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">${district.users_count}</span>
+                            </a>
+                        `;
+                    });
+                    html += '</div>';
+                    districtDiv.innerHTML = html;
+                } else {
+                    districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
+                }
+            })
+            .catch(error => {
+                districtDiv.innerHTML = '<p class="text-xs text-red-500">Error loading districts</p>';
+            });
+    } else {
+        districtDiv.classList.add('hidden');
+    }
+}
+</script>
 @endsection

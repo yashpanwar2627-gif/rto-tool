@@ -40,6 +40,23 @@
                         @endforeach
                     </select>
                 </div>
+                <div id="stateFilterWrapper">
+                    <select name="state_id" id="filter_state_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All States</option>
+                        @foreach($states as $state)
+                        <option value="{{ $state->id }}" {{ request('state_id') == $state->id ? 'selected' : '' }}>{{ $state->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div id="districtFilterWrapper">
+                    <select name="district_id" id="filter_district_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Districts</option>
+                        @foreach($districts as $district)
+                        <option value="{{ $district->id }}" {{ request('district_id') == $district->id ? 'selected' : '' }}>{{ $district->name }}</option>
+                        @endforeach
+                    </select>
+                    <input type="hidden" id="selected_district_id" value="{{ request('district_id') }}">
+                </div>
                 <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">Filter</button>
                 <a href="{{ route('admin.users.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Reset</a>
             </form>
@@ -120,4 +137,75 @@
         {{ $users->withQueryString()->links() }}
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.querySelector('select[name="role"]');
+    const stateFilterWrapper = document.getElementById('stateFilterWrapper');
+    const districtFilterWrapper = document.getElementById('districtFilterWrapper');
+    const stateSelect = document.getElementById('filter_state_id');
+    const districtSelect = document.getElementById('filter_district_id');
+    const selectedDistrictId = document.getElementById('selected_district_id')?.value;
+
+    // Toggle filters based on role
+    function toggleFiltersBasedOnRole() {
+        const selectedRole = roleSelect?.value;
+        
+        if (selectedRole === 'admin') {
+            // Admin: Hide state, show district
+            stateFilterWrapper.classList.add('hidden');
+            districtFilterWrapper.classList.remove('hidden');
+            stateSelect.value = ''; // Clear state selection
+        } else if (selectedRole === 'partner') {
+            // Partner: Show state, hide district
+            stateFilterWrapper.classList.remove('hidden');
+            districtFilterWrapper.classList.add('hidden');
+            districtSelect.value = ''; // Clear district selection
+        } else {
+            // All other roles: Show both
+            stateFilterWrapper.classList.remove('hidden');
+            districtFilterWrapper.classList.remove('hidden');
+        }
+    }
+
+    if (roleSelect) {
+        roleSelect.addEventListener('change', toggleFiltersBasedOnRole);
+        toggleFiltersBasedOnRole(); // Initial check
+    }
+
+    if (stateSelect && districtSelect) {
+        stateSelect.addEventListener('change', function() {
+            loadDistricts(this.value);
+        });
+
+        // Load districts on page load if state is selected
+        if (stateSelect.value) {
+            loadDistricts(stateSelect.value, selectedDistrictId);
+        }
+    }
+
+    function loadDistricts(stateId, preselectedId = null) {
+        districtSelect.innerHTML = '<option value="">All Districts</option>';
+        
+        if (!stateId) return;
+
+        fetch(`/api/districts?state_id=${stateId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.districts) {
+                    data.districts.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district.id;
+                        option.textContent = district.name;
+                        if (preselectedId && district.id == preselectedId) {
+                            option.selected = true;
+                        }
+                        districtSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('Error loading districts:', error));
+    }
+});
+</script>
 @endsection

@@ -26,6 +26,20 @@
                         @endforeach
                     </select>
                 </div>
+                <div>
+                    <select name="state" id="filter_state" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All States</option>
+                        @foreach($states as $state)
+                        <option value="{{ $state->name }}" data-state-id="{{ $state->id }}" {{ request('state') === $state->name ? 'selected' : '' }}>{{ $state->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <select name="city" id="filter_city" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Districts</option>
+                    </select>
+                    <input type="hidden" id="selected_city" value="{{ request('city') }}">
+                </div>
                 <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">Filter</button>
                 <a href="{{ route('admin.applications.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Reset</a>
             </form>
@@ -157,4 +171,52 @@
         {{ $applications->withQueryString()->links() }}
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stateSelect = document.getElementById('filter_state');
+    const citySelect = document.getElementById('filter_city');
+    const selectedCity = document.getElementById('selected_city')?.value;
+
+    if (stateSelect && citySelect) {
+        stateSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const stateId = selectedOption.getAttribute('data-state-id');
+            loadDistricts(stateId);
+        });
+
+        // Load districts on page load if state is selected
+        const selectedStateOption = stateSelect.options[stateSelect.selectedIndex];
+        if (selectedStateOption && selectedStateOption.value) {
+            const stateId = selectedStateOption.getAttribute('data-state-id');
+            if (stateId) {
+                loadDistricts(stateId, selectedCity);
+            }
+        }
+    }
+
+    function loadDistricts(stateId, preselectedCity = null) {
+        citySelect.innerHTML = '<option value="">All Districts</option>';
+        
+        if (!stateId) return;
+
+        fetch(`/api/districts?state_id=${stateId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.districts) {
+                    data.districts.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district.name;
+                        option.textContent = district.name;
+                        if (preselectedCity && district.name === preselectedCity) {
+                            option.selected = true;
+                        }
+                        citySelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('Error loading districts:', error));
+    }
+});
+</script>
 @endsection

@@ -60,10 +60,17 @@ class ProfileController extends Controller
      */
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
+        $user = auth()->user();
+        
         $this->userService->update(
-            auth()->user(),
+            $user,
             $request->validated()
         );
+
+        // Redirect customer to dashboard after profile update
+        if ($user->isCustomer()) {
+            return redirect()->route('customer.dashboard')->with('success', 'Profile updated successfully.');
+        }
 
         return back()->with('success', 'Profile updated successfully.');
     }

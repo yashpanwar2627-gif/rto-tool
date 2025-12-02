@@ -37,11 +37,21 @@ class UserController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('state_id')) {
+            $query->where('state_id', $request->state_id);
+        }
+
+        if ($request->filled('district_id')) {
+            $query->where('district_id', $request->district_id);
+        }
+
         $users = $query->with(['state', 'district.state'])->latest()->paginate(15);
         $roles = User::getAllRoles();
         $statuses = User::getAllStatuses();
+        $states = State::where('is_active', true)->orderBy('name')->get();
+        $districts = District::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.users.index', compact('users', 'roles', 'statuses'));
+        return view('admin.users.index', compact('users', 'roles', 'statuses', 'states', 'districts'));
     }
 
     /**

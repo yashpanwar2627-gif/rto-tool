@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\District;
+use App\Models\State;
 use App\Models\User;
 use App\Services\ApplicationService;
 use App\Services\DocumentService;
@@ -46,10 +48,26 @@ class ApplicationController extends Controller
             $query->where('status', $request->status);
         }
 
+        // State filter
+        if ($request->filled('state')) {
+            $query->whereHas('vehicleDetail', function ($q) use ($request) {
+                $q->where('state', $request->state);
+            });
+        }
+
+        // District/City filter
+        if ($request->filled('city')) {
+            $query->whereHas('vehicleDetail', function ($q) use ($request) {
+                $q->where('city', $request->city);
+            });
+        }
+
         $applications = $query->latest()->paginate(15);
         $statuses = Application::getStatuses();
+        $states = State::where('is_active', true)->orderBy('name')->get();
+        $districts = District::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.applications.index', compact('applications', 'statuses'));
+        return view('admin.applications.index', compact('applications', 'statuses', 'states', 'districts'));
     }
 
     /**
