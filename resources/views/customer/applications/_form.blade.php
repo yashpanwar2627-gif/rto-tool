@@ -1010,7 +1010,7 @@ function viewFilePreview(fileId) {
     }
     
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80';
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm';
     modal.id = 'filePreviewModal';
     modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
     
@@ -1030,7 +1030,7 @@ function viewFilePreview(fileId) {
                 <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             <div class="text-center mb-3">
-                <span class="text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">${fileData.name}</span>
+                <span class="text-white text-sm bg-black/50 px-3 py-1 rounded-full">${fileData.name}</span>
             </div>
             ${contentHtml}
         </div>
@@ -1060,7 +1060,7 @@ function clearFileInput(inputName, labelId) {
 // Open preview modal for full view
 function openPreviewModal(src, type) {
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75';
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm';
     modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
     
     if (type === 'image') {

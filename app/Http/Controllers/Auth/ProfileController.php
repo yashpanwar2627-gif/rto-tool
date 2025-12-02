@@ -47,12 +47,39 @@ class ProfileController extends Controller
      */
     public function getDistricts(Request $request): JsonResponse
     {
+        $user = auth()->user();
+        $userDistrictId = $user->district_id;
+        
+        // Get districts with user counts
         $districts = District::where('state_id', $request->state_id)
             ->where('is_active', true)
-            ->orderBy('name')
+            ->withCount(['users' => function ($query) {
+                $query->where('is_active', true);
+            }])
             ->get(['id', 'name']);
-            
-        return response()->json(['districts' => $districts]);
+        
+        // Sort: User's district first, then districts with users (by count desc), then alphabetically
+        $sorted = $districts->sortBy(function ($district) use ($userDistrictId) {
+            if ($district->id === $userDistrictId) {
+                return '0_' . $district->name; // User's district first
+            } elseif ($district->users_count > 0) {
+                return '1_' . str_pad(9999 - $district->users_count, 4, '0', STR_PAD_LEFT) . '_' . $district->name;
+            } else {
+                return '2_' . $district->name; // Zero count districts alphabetically
+            }
+        })->values();
+        
+        return response()->json([
+            'districts' => $sorted->map(function ($d) use ($userDistrictId) {
+                return [
+                    'id' => $d->id,
+                    'name' => $d->name,
+                    'users_count' => $d->users_count,
+                    'is_user_district' => $d->id === $userDistrictId,
+                ];
+            }),
+            'user_district_id' => $userDistrictId,
+        ]);
     }
 
     /**

@@ -21,25 +21,7 @@ class CustomerDashboardController extends Controller
      */
     public function index(): View
     {
-        $user = Auth::user();
-
-        $summary = $this->applicationService->getApplicationSummary($user);
-        $applications = $this->applicationService->getCustomerApplications($user);
-        $recentApplications = $applications->take(5);
-        $notificationBadgeCount = $this->notificationService->getNotificationBadgeCount($user);
-
-        // Calculate completion percentage for draft applications
-        $drafts = $applications->where('status', 'draft')->map(function ($application) {
-            $application->completion_percentage = $this->applicationService->calculateCompletionPercentage($application);
-            return $application;
-        });
-
-        return view('customer.dashboard', [
-            'summary' => $summary,
-            'recentApplications' => $recentApplications,
-            'drafts' => $drafts,
-            'notificationBadgeCount' => $notificationBadgeCount,
-        ]);
+        return view('customer.dashboard');
     }
 
     /**

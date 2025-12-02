@@ -85,13 +85,10 @@ class AdminDashboardController extends Controller
             $count = 0;
             
             if ($type === 'active') {
-                // Count users who have state_id OR have district_id belonging to this state
+                // Count users by district_id (district belongs to state)
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
                 $count = User::where('status', User::STATUS_ACTIVE)
-                    ->where(function ($q) use ($state, $districtIds) {
-                        $q->where('state_id', $state->id)
-                          ->orWhereIn('district_id', $districtIds);
-                    })
+                    ->whereIn('district_id', $districtIds)
                     ->count();
             } elseif ($type === 'partners') {
                 $count = User::where('state_id', $state->id)

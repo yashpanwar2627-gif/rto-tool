@@ -1,16 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'My Applications')
+@section('title', 'Applications')
 
 @section('content')
 <div class="container mx-auto px-4 py-8">
-    <!-- Header -->
     <div class="flex justify-between items-center mb-8">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">My Applications</h1>
-            <p class="text-gray-600">View and manage all your vehicle registration applications</p>
+            <h1 class="text-2xl font-bold text-gray-900">Applications</h1>
+            <p class="text-gray-600">View and manage all vehicle registration applications</p>
         </div>
-        <a href="{{ route('customer.applications.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
+        <a href="{{ route('processor.applications.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
             + New Application
         </a>
     </div>
@@ -27,7 +26,6 @@
     </div>
     @endif
 
-    <!-- Applications Table -->
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -55,7 +53,6 @@
                             @if($application->status === 'draft') bg-gray-100 text-gray-800
                             @elseif($application->status === 'submitted') bg-blue-100 text-blue-800
                             @elseif($application->status === 'under_review') bg-yellow-100 text-yellow-800
-                            @elseif($application->status === 'verified') bg-purple-100 text-purple-800
                             @elseif($application->status === 'completed') bg-green-100 text-green-800
                             @else bg-red-100 text-red-800
                             @endif">
@@ -69,10 +66,10 @@
                         {{ $application->updated_at->format('M j, Y') }}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
-                        <a href="{{ route('customer.applications.show', $application) }}" class="text-blue-600 hover:text-blue-900">View</a>
+                        <a href="{{ route('processor.applications.show', $application) }}" class="text-blue-600 hover:text-blue-900">View</a>
                         @if($application->status === 'draft')
-                        <a href="{{ route('customer.applications.edit', $application) }}" class="text-green-600 hover:text-green-900">Edit</a>
-                        <form action="{{ route('customer.applications.submit', $application) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to submit this application? You won\'t be able to edit it after submission.')">
+                        <a href="{{ route('processor.applications.edit', $application) }}" class="text-green-600 hover:text-green-900">Edit</a>
+                        <form action="{{ route('processor.applications.submit', $application) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to submit this application?')">
                             @csrf
                             <button type="submit" class="text-orange-600 hover:text-orange-900">Submit</button>
                         </form>
@@ -87,7 +84,7 @@
                         </svg>
                         <p class="text-lg font-medium">No applications found</p>
                         <p class="mt-1">Get started by creating your first application.</p>
-                        <a href="{{ route('customer.applications.create') }}" class="mt-4 inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                        <a href="{{ route('processor.applications.create') }}" class="mt-4 inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
                             Create Application
                         </a>
                     </td>

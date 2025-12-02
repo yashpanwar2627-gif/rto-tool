@@ -213,7 +213,7 @@
         <!-- Users by Role -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
-                <h2 class="text-lg font-medium text-gray-900">Users by Role</h2>
+                <h2 class="text-lg font-medium text-gray-900">Count users by Role</h2>
             </div>
             <div class="p-6">
                 <div class="space-y-4">
@@ -400,8 +400,12 @@ function loadStateStats(type, container) {
         });
 }
 
+// Store type districts data for search
+let typeDistrictsCache = {};
+
 function toggleTypeDistricts(type, stateId, stateName, element) {
     const districtDiv = document.getElementById(type + '-districts-' + stateId);
+    const cacheKey = type + '-' + stateId;
     
     if (districtDiv.classList.contains('hidden')) {
         districtDiv.classList.remove('hidden');
@@ -415,24 +419,18 @@ function toggleTypeDistricts(type, stateId, stateName, element) {
             .then(response => response.json())
             .then(data => {
                 if (data.districts && data.districts.length > 0) {
-                    const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
-                                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
-                                   'bg-yellow-100 text-yellow-800';
-                    let html = '<div class="space-y-2">';
-                    data.districts.forEach(district => {
-                        const count = district.users_count !== undefined ? district.users_count : district.count;
-                        const link = type === 'applications' 
-                            ? `/admin/applications?city=${encodeURIComponent(district.name)}`
-                            : `/admin/users?district_id=${district.id}`;
-                        html += `
-                            <a href="${link}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
-                                <span class="text-sm text-gray-700">${district.name}</span>
-                                <span class="px-2 py-0.5 text-xs font-medium ${bgColor} rounded-full">${count}</span>
-                            </a>
-                        `;
+                    // Sort: districts with count > 0 first (by count desc), then alphabetically
+                    const sorted = data.districts.sort((a, b) => {
+                        const countA = a.users_count !== undefined ? a.users_count : a.count;
+                        const countB = b.users_count !== undefined ? b.users_count : b.count;
+                        if (countA > 0 && countB === 0) return -1;
+                        if (countA === 0 && countB > 0) return 1;
+                        if (countA > 0 && countB > 0) return countB - countA;
+                        return a.name.localeCompare(b.name);
                     });
-                    html += '</div>';
-                    districtDiv.innerHTML = html;
+                    
+                    typeDistrictsCache[cacheKey] = { districts: sorted, type: type };
+                    renderTypeDistrictList(type, stateId, sorted);
                 } else {
                     districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
                 }
@@ -445,6 +443,83 @@ function toggleTypeDistricts(type, stateId, stateName, element) {
     }
 }
 
+function renderTypeDistrictList(type, stateId, districts) {
+    const districtDiv = document.getElementById(type + '-districts-' + stateId);
+    const cacheKey = type + '-' + stateId;
+    
+    const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
+                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                   'bg-yellow-100 text-yellow-800';
+    const zeroBgColor = 'bg-gray-100 text-gray-600';
+    
+    let html = `
+        <div class="mb-3" onclick="event.stopPropagation()">
+            <input type="text" placeholder="Search district..." 
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                onclick="event.stopPropagation()"
+                onkeyup="filterTypeDistricts('${cacheKey}', this.value)">
+        </div>
+        <div class="space-y-2" id="type-district-list-${cacheKey}">
+    `;
+    
+    districts.forEach(district => {
+        const count = district.users_count !== undefined ? district.users_count : district.count;
+        const link = type === 'applications' 
+            ? `/admin/applications?city=${encodeURIComponent(district.name)}`
+            : `/admin/users?district_id=${district.id}`;
+        const countClass = count > 0 ? bgColor : zeroBgColor;
+        html += `
+            <a href="${link}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
+                <span class="text-sm text-gray-700">${district.name}</span>
+                <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${count}</span>
+            </a>
+        `;
+    });
+    html += '</div>';
+    districtDiv.innerHTML = html;
+}
+
+function filterTypeDistricts(cacheKey, query) {
+    const cached = typeDistrictsCache[cacheKey];
+    if (!cached) return;
+    
+    const districts = cached.districts;
+    const type = cached.type;
+    const filtered = districts.filter(d => d.name.toLowerCase().includes(query.toLowerCase()));
+    
+    const listDiv = document.getElementById('type-district-list-' + cacheKey);
+    if (!listDiv) return;
+    
+    if (filtered.length === 0) {
+        listDiv.innerHTML = '<p class="text-xs text-gray-500 p-2">No districts found</p>';
+        return;
+    }
+    
+    const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
+                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                   'bg-yellow-100 text-yellow-800';
+    const zeroBgColor = 'bg-gray-100 text-gray-600';
+    
+    let html = '';
+    filtered.forEach(district => {
+        const count = district.users_count !== undefined ? district.users_count : district.count;
+        const link = type === 'applications' 
+            ? `/admin/applications?city=${encodeURIComponent(district.name)}`
+            : `/admin/users?district_id=${district.id}`;
+        const countClass = count > 0 ? bgColor : zeroBgColor;
+        html += `
+            <a href="${link}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
+                <span class="text-sm text-gray-700">${district.name}</span>
+                <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${count}</span>
+            </a>
+        `;
+    });
+    listDiv.innerHTML = html;
+}
+
+// Store districts data for search
+let districtsCache = {};
+
 function toggleDistrictUsers(stateId, stateName) {
     const districtDiv = document.getElementById('districts-' + stateId);
     
@@ -456,17 +531,16 @@ function toggleDistrictUsers(stateId, stateName) {
             .then(response => response.json())
             .then(data => {
                 if (data.districts && data.districts.length > 0) {
-                    let html = '<div class="space-y-2">';
-                    data.districts.forEach(district => {
-                        html += `
-                            <a href="/admin/users?district_id=${district.id}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
-                                <span class="text-sm text-gray-700">${district.name}</span>
-                                <span class="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">${district.users_count}</span>
-                            </a>
-                        `;
+                    // Sort: districts with users first (by count desc), then alphabetically
+                    const sorted = data.districts.sort((a, b) => {
+                        if (a.users_count > 0 && b.users_count === 0) return -1;
+                        if (a.users_count === 0 && b.users_count > 0) return 1;
+                        if (a.users_count > 0 && b.users_count > 0) return b.users_count - a.users_count;
+                        return a.name.localeCompare(b.name);
                     });
-                    html += '</div>';
-                    districtDiv.innerHTML = html;
+                    
+                    districtsCache[stateId] = sorted;
+                    renderDistrictList(stateId, sorted);
                 } else {
                     districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
                 }
@@ -477,6 +551,57 @@ function toggleDistrictUsers(stateId, stateName) {
     } else {
         districtDiv.classList.add('hidden');
     }
+}
+
+function renderDistrictList(stateId, districts) {
+    const districtDiv = document.getElementById('districts-' + stateId);
+    
+    let html = `
+        <div class="mb-3" onclick="event.stopPropagation()">
+            <input type="text" placeholder="Search district..." 
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                onclick="event.stopPropagation()"
+                onkeyup="filterDistricts(${stateId}, this.value)">
+        </div>
+        <div class="space-y-2" id="district-list-${stateId}">
+    `;
+    
+    districts.forEach(district => {
+        const countClass = district.users_count > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600';
+        html += `
+            <a href="/admin/users?district_id=${district.id}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
+                <span class="text-sm text-gray-700">${district.name}</span>
+                <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${district.users_count}</span>
+            </a>
+        `;
+    });
+    html += '</div>';
+    districtDiv.innerHTML = html;
+}
+
+function filterDistricts(stateId, query) {
+    const districts = districtsCache[stateId] || [];
+    const filtered = districts.filter(d => d.name.toLowerCase().includes(query.toLowerCase()));
+    
+    const listDiv = document.getElementById('district-list-' + stateId);
+    if (!listDiv) return;
+    
+    if (filtered.length === 0) {
+        listDiv.innerHTML = '<p class="text-xs text-gray-500 p-2">No districts found</p>';
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach(district => {
+        const countClass = district.users_count > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600';
+        html += `
+            <a href="/admin/users?district_id=${district.id}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
+                <span class="text-sm text-gray-700">${district.name}</span>
+                <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${district.users_count}</span>
+            </a>
+        `;
+    });
+    listDiv.innerHTML = html;
 }
 </script>
 @endsection

@@ -48,6 +48,9 @@
                         <a href="{{ route('admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Users</a>
                         <a href="{{ route('admin.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
                         @endif
+                        @if(auth()->user()->role === 'document_processor')
+                        <a href="{{ route('processor.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        @endif
                         <span class="text-sm text-gray-600">{{ auth()->user()->name }}</span>
                         <a href="{{ route('profile') }}" class="text-sm text-gray-600 hover:text-gray-900">Profile</a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">

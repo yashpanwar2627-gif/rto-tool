@@ -119,7 +119,16 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::middleware(['role:' . User::ROLE_DOCUMENT_PROCESSOR])->prefix('processor')->name('processor.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'processorDashboard'])->name('dashboard');
+        Route::get('/dashboard', [\App\Http\Controllers\Processor\ProcessorDashboardController::class, 'index'])->name('dashboard');
+        
+        // Applications
+        Route::resource('applications', \App\Http\Controllers\Processor\ApplicationController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+        Route::post('/applications/{application}/submit', [\App\Http\Controllers\Processor\ApplicationController::class, 'submit'])->name('applications.submit');
+        
+        // Documents
+        Route::get('/documents/{document}', [\App\Http\Controllers\Processor\DocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [\App\Http\Controllers\Processor\DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/documents/{document}', [\App\Http\Controllers\Processor\DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 
     /*
@@ -149,14 +158,5 @@ Route::middleware('auth')->group(function () {
         // Dashboard
         Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifications', [CustomerDashboardController::class, 'notifications'])->name('notifications');
-
-        // Applications (customers can create, view, and edit draft applications)
-        Route::resource('applications', ApplicationController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
-        Route::post('/applications/{application}/submit', [ApplicationController::class, 'submit'])->name('applications.submit');
-
-        // Documents (view, download and delete)
-        Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
-        Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
-        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 });

@@ -8,7 +8,7 @@
         <!-- Header -->
         <div class="flex justify-between items-start mb-8">
             <div>
-                <a href="{{ route('customer.applications.index') }}" class="text-blue-600 hover:text-blue-800 text-sm mb-2 inline-block">
+                <a href="{{ route('processor.applications.index') }}" class="text-blue-600 hover:text-blue-800 text-sm mb-2 inline-block">
                     ← Back to Applications
                 </a>
                 <h1 class="text-2xl font-bold text-gray-900">Application Details</h1>
@@ -148,7 +148,7 @@
                                         {{ ucfirst($document->status) }}
                                     @endif
                                 </span>
-                                <a href="{{ route('customer.documents.show', $document) }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">View</a>
+                                <button type="button" onclick="viewExistingDocument('{{ route('processor.documents.show', $document) }}', '{{ $document->original_filename }}')" class="text-blue-600 hover:text-blue-800 text-sm">View</button>
                             </div>
                         </div>
                         @if($document->status === 'rejected' && $document->rejection_reason)
@@ -204,4 +204,45 @@
         </div>
     </div>
 </div>
+
+<script>
+// View existing document in modal
+function viewExistingDocument(url, filename) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm';
+    modal.id = 'existingDocModal';
+    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+    
+    const ext = filename.split('.').pop().toLowerCase();
+    const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+    const isPdf = ext === 'pdf';
+    const isVideo = ['mp4', 'mov', 'avi', 'webm'].includes(ext);
+    
+    let contentHtml = '';
+    
+    if (isImage) {
+        contentHtml = `<img src="${url}" alt="${filename}" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl">`;
+    } else if (isPdf) {
+        contentHtml = `<iframe src="${url}" class="w-[90vw] h-[85vh] rounded-lg shadow-2xl bg-white"></iframe>`;
+    } else if (isVideo) {
+        contentHtml = `<video src="${url}" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl" controls autoplay></video>`;
+    } else {
+        contentHtml = `<div class="bg-white p-8 rounded-lg text-center"><p class="text-gray-600">Preview not available for this file type.</p><a href="${url}" target="_blank" class="mt-4 inline-block px-4 py-2 bg-blue-600 text-white rounded-lg">Download File</a></div>`;
+    }
+    
+    modal.innerHTML = `
+        <div class="relative">
+            <button onclick="document.getElementById('existingDocModal').remove()" class="absolute -top-4 -right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg hover:bg-gray-100 z-10">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="text-center mb-3">
+                <span class="text-white text-sm bg-black/50 px-3 py-1 rounded-full">${filename}</span>
+            </div>
+            ${contentHtml}
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+</script>
 @endsection
