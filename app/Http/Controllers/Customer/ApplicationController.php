@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ApplicationRequest;
 use App\Models\Application;
+use App\Models\State;
 use App\Services\ApplicationService;
 use App\Services\DocumentService;
 use App\Services\NotificationService;
@@ -41,7 +42,11 @@ class ApplicationController extends Controller
      */
     public function create(): View
     {
-        return view('customer.applications.create');
+        $states = State::where('is_active', true)->orderBy('name')->get();
+        
+        return view('customer.applications.create', [
+            'states' => $states,
+        ]);
     }
 
     /**
@@ -131,10 +136,12 @@ class ApplicationController extends Controller
 
         $application->load(['vehicleDetail', 'documents']);
         $documentsByCategory = $this->documentService->getDocumentsByCategory($application);
+        $states = State::where('is_active', true)->orderBy('name')->get();
 
         return view('customer.applications.edit', [
             'application' => $application,
             'documentsByCategory' => $documentsByCategory,
+            'states' => $states,
         ]);
     }
 

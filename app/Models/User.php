@@ -45,8 +45,14 @@ class User extends Authenticatable implements MustVerifyEmail
         'role',
         'status',
         'partner_id',
+        'state_id',
+        'district_id',
         'phone',
         'address',
+        'location',
+        'city',
+        'pincode',
+        'profile_completed',
         'email_verified_at',
         'email_verified',
         'last_login_at',
@@ -92,6 +98,22 @@ class User extends Authenticatable implements MustVerifyEmail
     public function teamMembers(): HasMany
     {
         return $this->hasMany(User::class, 'partner_id');
+    }
+
+    /**
+     * Get the state assigned to this user (for Partners).
+     */
+    public function state(): BelongsTo
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    /**
+     * Get the district assigned to this user (for Admins).
+     */
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
     }
 
     /**

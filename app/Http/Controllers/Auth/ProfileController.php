@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
+use App\Models\State;
+use App\Models\District;
 use App\Services\UserService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -20,9 +24,35 @@ class ProfileController extends Controller
      */
     public function show(): View
     {
+        $states = State::where('is_active', true)->orderBy('name')->get();
+        $districts = [];
+        
+        $user = auth()->user();
+        if ($user->state_id) {
+            $districts = District::where('state_id', $user->state_id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get();
+        }
+        
         return view('auth.profile', [
-            'user' => auth()->user(),
+            'user' => $user,
+            'states' => $states,
+            'districts' => $districts,
         ]);
+    }
+    
+    /**
+     * Get districts by state ID (AJAX).
+     */
+    public function getDistricts(Request $request): JsonResponse
+    {
+        $districts = District::where('state_id', $request->state_id)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+            
+        return response()->json(['districts' => $districts]);
     }
 
     /**

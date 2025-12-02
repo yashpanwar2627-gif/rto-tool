@@ -178,17 +178,26 @@
         </div>
         <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-                <label for="city" class="block text-sm font-medium text-gray-700 mb-1">City *</label>
-                <input type="text" name="city" id="city" data-required="true"
-                    value="{{ old('city', $vehicleDetail?->city) }}"
+                <label for="state" class="block text-sm font-medium text-gray-700 mb-1">State *</label>
+                <select name="state" id="state" data-required="true"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Select State</option>
+                    @foreach($states ?? [] as $state)
+                        <option value="{{ $state->name }}" data-state-id="{{ $state->id }}"
+                            {{ old('state', $vehicleDetail?->state) == $state->name ? 'selected' : '' }}>
+                            {{ $state->name }}
+                        </option>
+                    @endforeach
+                </select>
                 <p class="field-error mt-1 text-sm text-red-600 hidden"></p>
             </div>
             <div>
-                <label for="state" class="block text-sm font-medium text-gray-700 mb-1">State *</label>
-                <input type="text" name="state" id="state" data-required="true"
-                    value="{{ old('state', $vehicleDetail?->state) }}"
+                <label for="city" class="block text-sm font-medium text-gray-700 mb-1">City/District *</label>
+                <select name="city" id="city" data-required="true"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Select City/District</option>
+                </select>
+                <input type="hidden" id="selected_city" value="{{ old('city', $vehicleDetail?->city) }}">
                 <p class="field-error mt-1 text-sm text-red-600 hidden"></p>
             </div>
             <div>
@@ -240,84 +249,306 @@
             <p class="text-sm text-gray-500">Upload all required documents (JPG, PNG up to 5MB or PDF up to 10MB)</p>
         </div>
         <div class="p-6 space-y-6">
-            <!-- Document Upload Fields - Simple file inputs for form submission -->
+            <!-- Custom File Upload Style -->
+            <style>
+                .custom-file-input {
+                    position: relative;
+                    display: inline-block;
+                    width: 100%;
+                }
+                .custom-file-input input[type="file"] {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    opacity: 0;
+                    width: 100%;
+                    height: 100%;
+                    cursor: pointer;
+                }
+                .custom-file-label {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 12px 16px;
+                    background-color: #f3f4f6;
+                    border: 2px dashed #d1d5db;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                }
+                .custom-file-label:hover {
+                    background-color: #e5e7eb;
+                    border-color: #3b82f6;
+                }
+                .custom-file-label.has-file {
+                    background-color: #ecfdf5;
+                    border-color: #10b981;
+                    border-style: solid;
+                }
+            </style>
+
+            <!-- Document Upload Fields - Custom styled file inputs -->
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">Vehicle RC Document *</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload your Vehicle Registration Certificate</p>
-                <input type="file" name="documents[vehicle_rc]" accept="image/jpeg,image/png,image/jpg,application/pdf"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-vehicle_rc">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[vehicle_rc]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-vehicle_rc')">
+                </div>
                 @if($application && $documents->get('vehicle_rc')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('vehicle_rc')->first()->original_filename }}</p>
+                @php $doc = $documents->get('vehicle_rc')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-vehicle_rc">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-vehicle_rc')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">Insurance Document *</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload your vehicle insurance policy</p>
-                <input type="file" name="documents[insurance]" accept="image/jpeg,image/png,image/jpg,application/pdf"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-insurance">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[insurance]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-insurance')">
+                </div>
                 @if($application && $documents->get('insurance')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('insurance')->first()->original_filename }}</p>
+                @php $doc = $documents->get('insurance')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-insurance">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-insurance')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">PUCC/Freight Receipt *</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload your Pollution Under Control Certificate</p>
-                <input type="file" name="documents[pucc]" accept="image/jpeg,image/png,image/jpg,application/pdf"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-pucc">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[pucc]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-pucc')">
+                </div>
                 @if($application && $documents->get('pucc')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('pucc')->first()->original_filename }}</p>
+                @php $doc = $documents->get('pucc')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-pucc">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-pucc')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">Aadhar Card *</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload your Aadhar Card (front and back)</p>
-                <input type="file" name="documents[aadhar]" accept="image/jpeg,image/png,image/jpg,application/pdf"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-aadhar">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[aadhar]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-aadhar')">
+                </div>
                 @if($application && $documents->get('aadhar')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('aadhar')->first()->original_filename }}</p>
+                @php $doc = $documents->get('aadhar')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-aadhar">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-aadhar')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">Tax Receipt</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload your vehicle tax receipt</p>
-                <input type="file" name="documents[tax_receipt]" accept="image/jpeg,image/png,image/jpg,application/pdf"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-tax_receipt">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[tax_receipt]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-tax_receipt')">
+                </div>
                 @if($application && $documents->get('tax_receipt')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('tax_receipt')->first()->original_filename }}</p>
+                @php $doc = $documents->get('tax_receipt')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-tax_receipt">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-tax_receipt')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">Photo of Owner *</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload a recent passport size photo of the owner</p>
-                <input type="file" name="documents[owner_photo]" accept="image/jpeg,image/png,image/jpg"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-owner_photo">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[owner_photo]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-owner_photo')">
+                </div>
                 @if($application && $documents->get('owner_photo')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('owner_photo')->first()->original_filename }}</p>
+                @php $doc = $documents->get('owner_photo')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-owner_photo">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-owner_photo')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-1">Photo of Present Driver</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload a recent passport size photo of the present driver</p>
-                <input type="file" name="documents[driver_photo]" accept="image/jpeg,image/png,image/jpg"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-driver_photo">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[driver_photo]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-driver_photo')">
+                </div>
                 @if($application && $documents->get('driver_photo')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('driver_photo')->first()->original_filename }}</p>
+                @php $doc = $documents->get('driver_photo')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-driver_photo">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-driver_photo')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-2">Chassis to Chassis Video *</h3>
                 <p class="text-sm text-gray-500 mb-3">Upload a video showing chassis number verification (MP4, MOV, AVI up to 50MB)</p>
-                <input type="file" name="documents[chassis_video]" accept="video/mp4,video/quicktime,video/x-msvideo,video/avi"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-chassis_video">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[chassis_video]" accept="video/mp4,video/quicktime,video/x-msvideo,video/avi" onchange="updateFileName(this, 'label-chassis_video')">
+                </div>
                 @if($application && $documents->get('chassis_video')?->first())
-                <p class="mt-2 text-sm text-green-600">✓ Already uploaded: {{ $documents->get('chassis_video')->first()->original_filename }}</p>
+                @php $doc = $documents->get('chassis_video')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-chassis_video">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <a href="{{ route('customer.documents.show', $doc) }}" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </a>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-chassis_video')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
                 @endif
             </div>
 
@@ -327,23 +558,43 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Front View</label>
-                        <input type="file" name="documents[vehicle_photo_front]" accept="image/jpeg,image/png,image/jpg"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <div class="custom-file-input">
+                            <div class="custom-file-label" id="label-vehicle_photo_front">
+                                <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span class="file-name text-gray-600">Click to upload</span>
+                            </div>
+                            <input type="file" name="documents[vehicle_photo_front]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-vehicle_photo_front')">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Back View</label>
-                        <input type="file" name="documents[vehicle_photo_back]" accept="image/jpeg,image/png,image/jpg"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <div class="custom-file-input">
+                            <div class="custom-file-label" id="label-vehicle_photo_back">
+                                <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span class="file-name text-gray-600">Click to upload</span>
+                            </div>
+                            <input type="file" name="documents[vehicle_photo_back]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-vehicle_photo_back')">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Left Side</label>
-                        <input type="file" name="documents[vehicle_photo_left]" accept="image/jpeg,image/png,image/jpg"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <div class="custom-file-input">
+                            <div class="custom-file-label" id="label-vehicle_photo_left">
+                                <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span class="file-name text-gray-600">Click to upload</span>
+                            </div>
+                            <input type="file" name="documents[vehicle_photo_left]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-vehicle_photo_left')">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Right Side</label>
-                        <input type="file" name="documents[vehicle_photo_right]" accept="image/jpeg,image/png,image/jpg"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <div class="custom-file-input">
+                            <div class="custom-file-label" id="label-vehicle_photo_right">
+                                <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span class="file-name text-gray-600">Click to upload</span>
+                            </div>
+                            <input type="file" name="documents[vehicle_photo_right]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-vehicle_photo_right')">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -625,8 +876,206 @@ window.addEventListener('beforeunload', (e) => {
 form.addEventListener('submit', () => { formChanged = false; });
 @endif
 
+// Delete existing document
+function deleteExistingDocument(documentId, elementId) {
+    if (!confirm('Are you sure you want to remove this document?')) {
+        return;
+    }
+    
+    fetch(`/customer/documents/${documentId}`, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.remove();
+            }
+            showToast('Document removed successfully!', 'success');
+        } else {
+            showToast(data.message || 'Failed to remove document', 'error');
+        }
+    })
+    .catch(() => {
+        showToast('Failed to remove document', 'error');
+    });
+}
+
 // Initialize
 updateStepUI();
+
+// Store file data for preview
+let fileDataStore = {};
+
+// Update file name when file is selected - show View button only
+function updateFileName(input, labelId) {
+    const label = document.getElementById(labelId);
+    const fileNameSpan = label.querySelector('.file-name');
+    const container = label.closest('.custom-file-input');
+    
+    // Remove existing preview info
+    const existingPreview = container.parentElement.querySelector('.file-preview');
+    if (existingPreview) {
+        existingPreview.remove();
+    }
+    
+    if (input.files && input.files.length > 0) {
+        const file = input.files[0];
+        const fileId = labelId + '_' + Date.now();
+        
+        fileNameSpan.textContent = file.name;
+        fileNameSpan.classList.remove('text-gray-600');
+        fileNameSpan.classList.add('text-green-600');
+        label.classList.add('has-file');
+        
+        // Read and store file data
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            fileDataStore[fileId] = {
+                data: e.target.result,
+                type: file.type,
+                name: file.name
+            };
+        };
+        reader.readAsDataURL(file);
+        
+        // Create info container with View button
+        const previewDiv = document.createElement('div');
+        previewDiv.className = 'file-preview mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200';
+        
+        const fileType = file.type;
+        const fileName = file.name.toLowerCase();
+        
+        // Determine icon based on file type
+        let iconHtml = '';
+        let iconBg = 'bg-blue-100';
+        let iconColor = 'text-blue-600';
+        
+        if (fileType.startsWith('image/')) {
+            iconHtml = `<svg class="w-6 h-6 ${iconColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>`;
+            iconBg = 'bg-green-100';
+            iconColor = 'text-green-600';
+        } else if (fileType.startsWith('video/')) {
+            iconHtml = `<svg class="w-6 h-6 ${iconColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>`;
+            iconBg = 'bg-purple-100';
+            iconColor = 'text-purple-600';
+        } else if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
+            iconHtml = `<svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path></svg>`;
+            iconBg = 'bg-red-100';
+        } else {
+            iconHtml = `<svg class="w-6 h-6 ${iconColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>`;
+        }
+        
+        previewDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 ${iconBg} rounded-lg flex items-center justify-center flex-shrink-0">
+                    ${iconHtml}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-700 truncate">${file.name}</p>
+                    <p class="text-xs text-gray-500">${formatFileSize(file.size)}</p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button type="button" onclick="viewFilePreview('${fileId}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        View
+                    </button>
+                    <button type="button" onclick="clearFileInput('${input.name}', '${labelId}')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">
+                        Remove
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        container.parentElement.appendChild(previewDiv);
+    } else {
+        fileNameSpan.textContent = 'Click to upload file';
+        fileNameSpan.classList.remove('text-green-600');
+        fileNameSpan.classList.add('text-gray-600');
+        label.classList.remove('has-file');
+    }
+}
+
+// View file preview in modal
+function viewFilePreview(fileId) {
+    const fileData = fileDataStore[fileId];
+    if (!fileData) {
+        showToast('File not ready yet, please try again', 'error');
+        return;
+    }
+    
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80';
+    modal.id = 'filePreviewModal';
+    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+    
+    let contentHtml = '';
+    
+    if (fileData.type.startsWith('image/')) {
+        contentHtml = `<img src="${fileData.data}" alt="${fileData.name}" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl">`;
+    } else if (fileData.type.startsWith('video/')) {
+        contentHtml = `<video src="${fileData.data}" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl" controls autoplay></video>`;
+    } else if (fileData.type === 'application/pdf') {
+        contentHtml = `<iframe src="${fileData.data}" class="w-[90vw] h-[85vh] rounded-lg shadow-2xl bg-white"></iframe>`;
+    }
+    
+    modal.innerHTML = `
+        <div class="relative">
+            <button onclick="document.getElementById('filePreviewModal').remove()" class="absolute -top-4 -right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg hover:bg-gray-100 z-10">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="text-center mb-3">
+                <span class="text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">${fileData.name}</span>
+            </div>
+            ${contentHtml}
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+
+// Format file size
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Clear file input
+function clearFileInput(inputName, labelId) {
+    const input = document.querySelector(`input[name="${inputName}"]`);
+    if (input) {
+        input.value = '';
+        updateFileName(input, labelId);
+    }
+}
+
+// Open preview modal for full view
+function openPreviewModal(src, type) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75';
+    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+    
+    if (type === 'image') {
+        modal.innerHTML = `
+            <div class="relative max-w-4xl max-h-[90vh] p-2">
+                <button onclick="this.closest('.fixed').remove()" class="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                <img src="${src}" class="max-w-full max-h-[85vh] rounded-lg">
+            </div>
+        `;
+    }
+    
+    document.body.appendChild(modal);
+}
 </script>
 
 <style>
@@ -769,6 +1218,58 @@ document.getElementById('mapSearchInput')?.addEventListener('keypress', function
                     }
                 });
         }
+    }
+});
+
+// State and City/District dropdown functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const stateSelect = document.getElementById('state');
+    const citySelect = document.getElementById('city');
+    const selectedCityInput = document.getElementById('selected_city');
+    
+    if (stateSelect && citySelect) {
+        // Load districts when state changes
+        stateSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const stateId = selectedOption.getAttribute('data-state-id');
+            
+            // Clear city dropdown
+            citySelect.innerHTML = '<option value="">Select City/District</option>';
+            
+            if (stateId) {
+                loadDistricts(stateId);
+            }
+        });
+        
+        // Load districts on page load if state is already selected (for edit form)
+        const selectedStateOption = stateSelect.options[stateSelect.selectedIndex];
+        if (selectedStateOption && selectedStateOption.value) {
+            const stateId = selectedStateOption.getAttribute('data-state-id');
+            if (stateId) {
+                loadDistricts(stateId, selectedCityInput?.value);
+            }
+        }
+    }
+    
+    function loadDistricts(stateId, preselectedCity = null) {
+        fetch(`/api/districts?state_id=${stateId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.districts) {
+                    data.districts.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district.name;
+                        option.textContent = district.name;
+                        if (preselectedCity && district.name === preselectedCity) {
+                            option.selected = true;
+                        }
+                        citySelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading districts:', error);
+            });
     }
 });
 </script>

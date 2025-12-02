@@ -21,11 +21,25 @@ class UpdateProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'regex:/^[0-9]{10,15}$/'],
             'address' => ['nullable', 'string', 'max:500'],
+            'state_id' => ['nullable', 'exists:states,id'],
+            'district_id' => ['nullable', 'exists:districts,id'],
+            'pincode' => ['nullable', 'string', 'regex:/^[0-9]{6}$/'],
         ];
+
+        // Make fields required for customers
+        if (auth()->user()->isCustomer()) {
+            $rules['phone'] = ['required', 'string', 'regex:/^[0-9]{10,15}$/'];
+            $rules['address'] = ['required', 'string', 'max:500'];
+            $rules['state_id'] = ['required', 'exists:states,id'];
+            $rules['district_id'] = ['required', 'exists:districts,id'];
+            $rules['pincode'] = ['required', 'string', 'regex:/^[0-9]{6}$/'];
+        }
+
+        return $rules;
     }
 
     /**
@@ -38,8 +52,16 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name.required' => 'Please enter your full name.',
             'name.max' => 'Name cannot exceed 255 characters.',
+            'phone.required' => 'Please enter your phone number.',
             'phone.regex' => 'Please enter a valid phone number (10-15 digits).',
+            'address.required' => 'Please enter your address.',
             'address.max' => 'Address cannot exceed 500 characters.',
+            'state_id.required' => 'Please select your state.',
+            'state_id.exists' => 'Selected state is invalid.',
+            'district_id.required' => 'Please select your district.',
+            'district_id.exists' => 'Selected district is invalid.',
+            'pincode.required' => 'Please enter your pin code.',
+            'pincode.regex' => 'Please enter a valid 6-digit pin code.',
         ];
     }
 }

@@ -47,8 +47,21 @@ class UserService
      */
     public function update(User $user, array $data): User
     {
-        $allowedFields = ['name', 'phone', 'address'];
+        $allowedFields = ['name', 'phone', 'address', 'state_id', 'district_id', 'pincode'];
         $updateData = array_intersect_key($data, array_flip($allowedFields));
+
+        // Check if profile is complete for customers
+        if ($user->isCustomer()) {
+            $requiredFields = ['name', 'phone', 'address', 'state_id', 'district_id', 'pincode'];
+            $isComplete = true;
+            foreach ($requiredFields as $field) {
+                if (empty($updateData[$field] ?? $user->$field)) {
+                    $isComplete = false;
+                    break;
+                }
+            }
+            $updateData['profile_completed'] = $isComplete;
+        }
 
         $user->update($updateData);
 

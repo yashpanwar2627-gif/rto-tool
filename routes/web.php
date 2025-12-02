@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
+use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
@@ -64,6 +68,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'changePassword'])->name('profile.password');
+    
+    // API for districts
+    Route::get('/api/districts', [ProfileController::class, 'getDistricts'])->name('api.districts');
 
     /*
     |--------------------------------------------------------------------------
@@ -71,7 +78,18 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::middleware(['role:' . User::ROLE_SUPER_ADMIN])->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::resource('users', UserController::class);
+        
+        // Application Management
+        Route::resource('applications', AdminApplicationController::class)->except(['create', 'store']);
+        Route::patch('/applications/{application}/status', [AdminApplicationController::class, 'updateStatus'])->name('applications.update-status');
+        Route::post('/applications/{application}/reserve', [AdminApplicationController::class, 'reserve'])->name('applications.reserve');
+        Route::post('/applications/{application}/confirm', [AdminApplicationController::class, 'confirm'])->name('applications.confirm');
+        
+        // Document Management
+        Route::get('/documents/{document}', [AdminDocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [AdminDocumentController::class, 'download'])->name('documents.download');
     });
 
     /*
@@ -124,7 +142,7 @@ Route::middleware('auth')->group(function () {
     | Customer Routes
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['role:' . User::ROLE_CUSTOMER])->prefix('customer')->name('customer.')->group(function () {
+    Route::middleware(['role:' . User::ROLE_CUSTOMER, 'profile.complete'])->prefix('customer')->name('customer.')->group(function () {
         // Dashboard
         Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifications', [CustomerDashboardController::class, 'notifications'])->name('notifications');
@@ -133,8 +151,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('applications', ApplicationController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
         Route::post('/applications/{application}/submit', [ApplicationController::class, 'submit'])->name('applications.submit');
 
-        // Documents (view and download only)
+        // Documents (view, download and delete)
         Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
         Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 });

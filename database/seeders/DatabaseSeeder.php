@@ -19,24 +19,7 @@ class DatabaseSeeder extends Seeder
         // Seed roles and permissions first
         $this->call(RolesAndPermissionsSeeder::class);
 
-        // Create super admin user
-        User::factory()->create([
-            'name' => 'Super Admin',
-            'email' => 'admin@rtotool.com',
-            'password' => Hash::make('Admin@123'),
-            'role' => 'super_admin',
-            'status' => 'active',
-            'email_verified_at' => now(),
-        ]);
-
-        // Create test customer
-        User::factory()->create([
-            'name' => 'Test Customer',
-            'email' => 'customer@example.com',
-            'password' => Hash::make('Customer@123'),
-            'role' => 'customer',
-            'status' => 'active',
-            'email_verified_at' => now(),
-        ]);
+        // Seed test users for all roles
+        $this->call(TestUsersSeeder::class);
     }
 }
