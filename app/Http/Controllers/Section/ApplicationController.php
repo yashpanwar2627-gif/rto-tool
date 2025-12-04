@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Section;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\ApplicationSectionAssignment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -44,25 +45,29 @@ class ApplicationController extends Controller
     }
 
     /**
-     * Display a listing of applications.
+     * Display a listing of applications assigned to this section manager.
      */
     public function index(Request $request): View
     {
         $user = auth()->user();
         $district = $user->district;
-        $districtName = $district ? $district->name : null;
         $sectionType = $this->getSectionType();
         $sectionLabel = $this->getSectionLabel($sectionType);
 
-        $query = Application::with(['customer', 'assignedProcessor', 'vehicleDetail'])
-            ->whereHas('vehicleDetail', function ($q) use ($districtName) {
-                $q->where('city', $districtName);
-            })
-            ->whereNotNull('assigned_to'); // Only show assigned applications
+        // Only show applications assigned to this section manager via the pivot table
+        $query = Application::with(['customer', 'assignedProcessor', 'assignedAccessoriesManager', 'vehicleDetail'])
+            ->whereHas('sectionAssignments', function ($q) use ($user) {
+                $q->where('section_manager_id', $user->id);
+            });
 
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        // Filter by payment status
+        if ($request->filled('payment_status')) {
+            $query->where('payment_status', $request->payment_status);
         }
 
         // Search
@@ -96,22 +101,26 @@ class ApplicationController extends Controller
     {
         $user = auth()->user();
         $district = $user->district;
-        $districtName = $district ? $district->name : null;
         $sectionType = $this->getSectionType();
         $sectionLabel = $this->getSectionLabel($sectionType);
 
-        // Verify application belongs to this district
-        if (!$application->vehicleDetail || $application->vehicleDetail->city !== $districtName) {
+        // Verify application is assigned to this section manager via pivot table
+        $assignment = ApplicationSectionAssignment::where('application_id', $application->id)
+            ->where('section_manager_id', $user->id)
+            ->first();
+
+        if (!$assignment) {
             abort(403, 'You do not have access to this application.');
         }
 
-        $application->load(['customer', 'assignedProcessor', 'vehicleDetail', 'documents', 'statusHistory.changedBy']);
+        $application->load(['customer', 'assignedProcessor', 'assignedAccessoriesManager', 'assignedBillingManager', 'vehicleDetail', 'documents', 'statusHistory.changedBy']);
 
         return view('section.applications.show', compact(
             'application',
             'district',
             'sectionType',
-            'sectionLabel'
+            'sectionLabel',
+            'assignment'
         ));
     }
 }

@@ -90,7 +90,7 @@
                 </div>
                 <div class="ml-4">
                     <p class="text-sm text-gray-600">Applications</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ $stats['applications'] }}</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $stats['total_applications'] }}</p>
                 </div>
                 <div class="ml-auto">
                     <svg class="w-5 h-5 text-gray-400 transform transition" id="applicationsArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,91 +152,113 @@
         </div>
     </div>
 
-    <!-- State-wise Users (Hidden by default) -->
+    <!-- Users by State & District (Hidden by default) -->
     <div id="stateUsersSection" class="hidden mb-8">
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                <h2 class="text-lg font-medium text-gray-900">Users by State</h2>
+                <h2 class="text-lg font-medium text-gray-900">Users by State & District</h2>
                 <button onclick="toggleStateUsers()" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
-            <div class="p-6">
+            
+            <!-- States with Districts -->
+            <div class="p-4 max-h-[500px] overflow-y-auto">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach($usersByState as $state)
-                    <div class="bg-gray-50 rounded-lg p-4 cursor-pointer hover:bg-gray-100 transition state-card" data-state-id="{{ $state->id }}" onclick="toggleDistrictUsers({{ $state->id }}, '{{ $state->name }}')">
-                        <div class="flex items-center justify-between">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleStateDistricts({{ $state->id }})">
                             <div>
-                                <p class="text-sm font-medium text-gray-900">{{ $state->name }}</p>
-                                <p class="text-xs text-gray-500">Click to view districts</p>
+                                <p class="text-sm font-semibold text-gray-900">{{ $state->name }}</p>
+                                <p class="text-xs text-gray-500">Click to expand</p>
                             </div>
-                            <span class="px-3 py-1 text-lg font-bold bg-blue-100 text-blue-800 rounded-full">{{ $state->users_count }}</span>
+                            <span class="px-3 py-1 text-lg font-bold {{ $state->users_count > 0 ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-500' }} rounded-full">{{ $state->users_count }}</span>
                         </div>
-                        <!-- District breakdown (hidden by default) -->
-                        <div class="district-breakdown hidden mt-4 pt-4 border-t border-gray-200 max-h-64 overflow-y-auto" id="districts-{{ $state->id }}">
+                        <!-- Districts List -->
+                        <div class="hidden border-t border-gray-200 pt-3 mt-2" id="state-districts-{{ $state->id }}">
                             <p class="text-xs text-gray-500 mb-2">Loading districts...</p>
                         </div>
                     </div>
                     @endforeach
                 </div>
             </div>
+            
+            <div class="px-6 py-3 border-t border-gray-200 bg-gray-50">
+                <a href="{{ route('admin.users.index') }}" class="text-sm text-blue-600 hover:text-blue-800">View All Users →</a>
+            </div>
         </div>
     </div>
-
-    <!-- Quick Actions & Users by Role -->
+    
+    <!-- Users by State & Role Summary -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Quick Actions -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
-                <h2 class="text-lg font-medium text-gray-900">Quick Actions</h2>
+                <h2 class="text-lg font-medium text-gray-900">Users by State</h2>
             </div>
-            <div class="p-6">
-                <div class="grid grid-cols-2 gap-4">
-                    <a href="{{ route('admin.users.index') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
-                        </svg>
-                        <span class="ml-3 text-sm font-medium text-gray-900">Manage Users</span>
+            <div class="p-4 max-h-80 overflow-y-auto">
+                <div class="space-y-2">
+                    @foreach($usersByState as $state)
+                    @if($state->users_count > 0)
+                    <a href="{{ route('admin.users.index', ['state_id' => $state->id]) }}" class="flex items-center justify-between p-2 rounded hover:bg-gray-50 transition">
+                        <span class="text-sm text-gray-700">{{ $state->name }}</span>
+                        <span class="px-3 py-1 text-sm font-medium bg-blue-100 text-blue-800 rounded-full">{{ $state->users_count }}</span>
                     </a>
-                    <a href="{{ route('admin.users.create') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
-                        </svg>
-                        <span class="ml-3 text-sm font-medium text-gray-900">Add User</span>
-                    </a>
-                    <a href="{{ route('admin.applications.index') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <span class="ml-3 text-sm font-medium text-gray-900">Applications</span>
-                    </a>
-                    <a href="#" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                        <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                        <span class="ml-3 text-sm font-medium text-gray-900">Settings</span>
-                    </a>
+                    @endif
+                    @endforeach
                 </div>
             </div>
         </div>
-
-        <!-- Users by Role -->
+        
+        <!-- Users by Role Summary -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h2 class="text-lg font-medium text-gray-900">Count users by Role</h2>
             </div>
-            <div class="p-6">
-                <div class="space-y-4">
+            <div class="p-4 max-h-80 overflow-y-auto">
+                <div class="space-y-2">
                     @foreach($usersByRole as $role => $count)
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-600 capitalize">{{ str_replace('_', ' ', $role) }}</span>
+                    <a href="{{ route('admin.users.index', ['role' => $role]) }}" class="flex items-center justify-between p-2 rounded hover:bg-gray-50 transition">
+                        <span class="text-sm text-gray-700 capitalize">{{ str_replace('_', ' ', $role) }}</span>
                         <span class="px-3 py-1 text-sm font-medium bg-blue-100 text-blue-800 rounded-full">{{ $count }}</span>
-                    </div>
+                    </a>
                     @endforeach
                 </div>
+            </div>
+        </div>
+    </div>
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow mb-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Quick Actions</h2>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="{{ route('admin.users.index') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                    </svg>
+                    <span class="ml-3 text-sm font-medium text-gray-900">Manage Users</span>
+                </a>
+                <a href="{{ route('admin.users.create') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                    </svg>
+                    <span class="ml-3 text-sm font-medium text-gray-900">Add User</span>
+                </a>
+                <a href="{{ route('admin.applications.index') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span class="ml-3 text-sm font-medium text-gray-900">Applications</span>
+                </a>
+                <a href="{{ route('vahan.afms') }}" class="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    <span class="ml-3 text-sm font-medium text-gray-900">Vahan AFMS</span>
+                </a>
             </div>
         </div>
     </div>
@@ -328,6 +350,141 @@ function toggleStateUsers() {
     } else {
         section.classList.add('hidden');
         arrow.classList.remove('rotate-180');
+    }
+}
+
+// Store state districts cache for search
+let stateDistrictsCache = {};
+
+// Toggle state districts with user details
+function toggleStateDistricts(stateId) {
+    const container = document.getElementById('state-districts-' + stateId);
+    
+    if (container.classList.contains('hidden')) {
+        container.classList.remove('hidden');
+        container.innerHTML = '<p class="text-xs text-gray-500">Loading districts...</p>';
+        
+        fetch(`/admin/api/district-users?state_id=${stateId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.districts && data.districts.length > 0) {
+                    // Sort: users wali districts pehle (descending), phir alphabetically
+                    const sorted = data.districts.sort((a, b) => {
+                        const countA = a.users_count || 0;
+                        const countB = b.users_count || 0;
+                        if (countA > 0 && countB === 0) return -1;
+                        if (countA === 0 && countB > 0) return 1;
+                        if (countA > 0 && countB > 0) return countB - countA;
+                        return a.name.localeCompare(b.name);
+                    });
+                    
+                    stateDistrictsCache[stateId] = sorted;
+                    renderStateDistrictList(stateId, sorted);
+                } else {
+                    container.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
+                }
+            })
+            .catch(error => {
+                container.innerHTML = '<p class="text-xs text-red-500">Error loading districts</p>';
+            });
+    } else {
+        container.classList.add('hidden');
+    }
+}
+
+// Render district list with search bar
+function renderStateDistrictList(stateId, districts) {
+    const container = document.getElementById('state-districts-' + stateId);
+    
+    let html = `
+        <div class="mb-3" onclick="event.stopPropagation()">
+            <input type="text" placeholder="Search district..." 
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                onclick="event.stopPropagation()"
+                onkeyup="filterStateDistricts(${stateId}, this.value)">
+        </div>
+        <div class="space-y-2 max-h-64 overflow-y-auto" id="state-district-list-${stateId}">
+    `;
+    
+    districts.forEach(district => {
+        const count = district.users_count || 0;
+        const countClass = count > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500';
+        html += `
+            <div class="bg-white rounded p-2 cursor-pointer hover:bg-blue-50" onclick="event.stopPropagation(); loadDistrictUsers(${district.id}, '${district.name}', this)">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-700">${district.name}</span>
+                    <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${count}</span>
+                </div>
+                <div class="district-users hidden mt-2 pt-2 border-t border-gray-100" id="district-users-${district.id}"></div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// Filter districts by search query
+function filterStateDistricts(stateId, query) {
+    const districts = stateDistrictsCache[stateId] || [];
+    const filtered = districts.filter(d => d.name.toLowerCase().includes(query.toLowerCase()));
+    
+    const listDiv = document.getElementById('state-district-list-' + stateId);
+    if (!listDiv) return;
+    
+    if (filtered.length === 0) {
+        listDiv.innerHTML = '<p class="text-xs text-gray-500 p-2">No districts found</p>';
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach(district => {
+        const count = district.users_count || 0;
+        const countClass = count > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500';
+        html += `
+            <div class="bg-white rounded p-2 cursor-pointer hover:bg-blue-50" onclick="event.stopPropagation(); loadDistrictUsers(${district.id}, '${district.name}', this)">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-700">${district.name}</span>
+                    <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${count}</span>
+                </div>
+                <div class="district-users hidden mt-2 pt-2 border-t border-gray-100" id="district-users-${district.id}"></div>
+            </div>
+        `;
+    });
+    listDiv.innerHTML = html;
+}
+
+// Load users for a specific district
+function loadDistrictUsers(districtId, districtName, element) {
+    const usersDiv = document.getElementById('district-users-' + districtId);
+    
+    if (usersDiv.classList.contains('hidden')) {
+        usersDiv.classList.remove('hidden');
+        usersDiv.innerHTML = '<p class="text-xs text-gray-500">Loading users...</p>';
+        
+        fetch(`/admin/api/district-users-list?district_id=${districtId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.users && data.users.length > 0) {
+                    let html = '<div class="space-y-1">';
+                    data.users.forEach(user => {
+                        html += `
+                            <a href="/admin/users/${user.id}" class="flex items-center justify-between p-1 rounded hover:bg-gray-100 text-xs">
+                                <span class="text-gray-700"><span class="font-medium text-gray-900">#${user.id}</span> ${user.name}</span>
+                                <span class="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded capitalize">${user.role.replace('_', ' ')}</span>
+                            </a>
+                        `;
+                    });
+                    html += '</div>';
+                    usersDiv.innerHTML = html;
+                } else {
+                    usersDiv.innerHTML = '<p class="text-xs text-gray-500">No users in this district</p>';
+                }
+            })
+            .catch(error => {
+                usersDiv.innerHTML = '<p class="text-xs text-red-500">Error loading users</p>';
+            });
+    } else {
+        usersDiv.classList.add('hidden');
     }
 }
 

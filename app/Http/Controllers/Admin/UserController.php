@@ -53,6 +53,7 @@ class UserController extends Controller
             $query->where('district_id', $request->district_id);
         }
 
+
         $users = $query->with(['state', 'district.state'])->latest()->paginate(15);
 
         // Return JSON for AJAX requests

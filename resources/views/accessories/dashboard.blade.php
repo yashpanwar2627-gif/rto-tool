@@ -16,7 +16,7 @@
     </div>
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
         <div class="bg-white rounded-lg shadow p-6">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-blue-100 text-blue-600">
@@ -25,22 +25,8 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm text-gray-600">Total Applications</p>
+                    <p class="text-sm text-gray-600">My Applications</p>
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['total_applications'] }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center">
-                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-sm text-gray-600">Pending Assignment</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_assignment'] }}</p>
                 </div>
             </div>
         </div>
@@ -53,8 +39,36 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm text-gray-600">Assigned</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ $stats['assigned_applications'] }}</p>
+                    <p class="text-sm text-gray-600">Pending Section</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_section'] }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-600">Pending Billing</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_billing'] }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-orange-100 text-orange-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-600">Pending Payment</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_payment'] }}</p>
                 </div>
             </div>
         </div>
@@ -74,7 +88,7 @@
         </div>
     </div>
 
-    <!-- Applications by Status & Processors -->
+    <!-- Applications by Status & Payment Status -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Applications by Status -->
         <div class="bg-white rounded-lg shadow">
@@ -102,23 +116,73 @@
             </div>
         </div>
 
-        <!-- Available Processors -->
+        <!-- Applications by Payment Status -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
-                <h2 class="text-lg font-medium text-gray-900">Available Processors</h2>
+                <h2 class="text-lg font-medium text-gray-900">Payment Status</h2>
             </div>
             <div class="p-6">
                 <div class="space-y-4">
-                    @forelse($processors as $processor)
+                    @forelse($applicationsByPaymentStatus as $status => $count)
+                    <a href="{{ route('accessories.applications.index', ['payment_status' => $status]) }}" class="flex items-center justify-between hover:bg-gray-50 p-2 rounded transition">
+                        <span class="text-sm text-gray-600 capitalize">{{ $status ?? 'pending' }}</span>
+                        <span class="px-3 py-1 text-sm font-medium rounded-full 
+                            @if($status === 'paid') bg-green-100 text-green-800
+                            @elseif($status === 'pending') bg-yellow-100 text-yellow-800
+                            @elseif($status === 'failed') bg-red-100 text-red-800
+                            @else bg-gray-100 text-gray-800 @endif">
+                            {{ $count }}
+                        </span>
+                    </a>
+                    @empty
+                    <p class="text-sm text-gray-500">No payment data yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Staff -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Section Managers -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Section Managers</h2>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    @forelse($sectionManagers as $manager)
                     <div class="flex items-center justify-between">
                         <div>
-                            <span class="text-sm font-medium text-gray-900">{{ $processor->name }}</span>
-                            <p class="text-xs text-gray-500">{{ $processor->email }}</p>
+                            <span class="text-sm font-medium text-gray-900">{{ $manager->name }}</span>
+                            <p class="text-xs text-gray-500">{{ ucwords(str_replace('_', ' ', str_replace('section_', '', $manager->role))) }}</p>
                         </div>
                         <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">Active</span>
                     </div>
                     @empty
-                    <p class="text-sm text-gray-500">No processors available in your district.</p>
+                    <p class="text-sm text-gray-500">No section managers available in your district.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Managers -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Billing Managers</h2>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    @forelse($billingManagers as $manager)
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-sm font-medium text-gray-900">{{ $manager->name }}</span>
+                            <p class="text-xs text-gray-500">{{ $manager->email }}</p>
+                        </div>
+                        <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">Active</span>
+                    </div>
+                    @empty
+                    <p class="text-sm text-gray-500">No billing managers available in your district.</p>
                     @endforelse
                 </div>
             </div>
@@ -142,21 +206,29 @@
                     @endif
                 </div>
                 <div class="text-right">
-                    <span class="px-2 py-1 text-xs font-medium rounded-full 
-                        @if($application->status === 'completed') bg-green-100 text-green-800
-                        @elseif($application->status === 'pending' || $application->status === 'submitted') bg-yellow-100 text-yellow-800
-                        @else bg-blue-100 text-blue-800 @endif">
-                        {{ ucwords(str_replace('_', ' ', $application->status ?? 'pending')) }}
-                    </span>
-                    @if($application->assignedProcessor)
-                    <p class="text-xs text-gray-500 mt-1">Assigned: {{ $application->assignedProcessor->name }}</p>
+                    <div class="flex gap-2 mb-1">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full 
+                            @if($application->status === 'completed') bg-green-100 text-green-800
+                            @elseif($application->status === 'submitted') bg-yellow-100 text-yellow-800
+                            @else bg-blue-100 text-blue-800 @endif">
+                            {{ ucwords(str_replace('_', ' ', $application->status ?? 'pending')) }}
+                        </span>
+                        <span class="px-2 py-1 text-xs font-medium rounded-full 
+                            @if($application->payment_status === 'paid') bg-green-100 text-green-800
+                            @elseif($application->payment_status === 'pending') bg-yellow-100 text-yellow-800
+                            @else bg-gray-100 text-gray-800 @endif">
+                            {{ ucfirst($application->payment_status ?? 'pending') }}
+                        </span>
+                    </div>
+                    @if($application->assignedSectionManager)
+                    <p class="text-xs text-gray-500">Section: {{ $application->assignedSectionManager->name }}</p>
                     @else
-                    <p class="text-xs text-orange-500 mt-1">Not Assigned</p>
+                    <p class="text-xs text-orange-500">Section: Not Assigned</p>
                     @endif
                 </div>
             </a>
             @empty
-            <div class="px-6 py-4 text-sm text-gray-500">No applications found.</div>
+            <div class="px-6 py-4 text-sm text-gray-500">No applications assigned to you yet.</div>
             @endforelse
         </div>
     </div>

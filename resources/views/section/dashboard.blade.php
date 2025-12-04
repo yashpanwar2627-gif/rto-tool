@@ -83,19 +83,20 @@
             </div>
             <div class="p-6">
                 <div class="space-y-4">
-                    @forelse($applicationsByStatus as $status => $count)
-                    <a href="{{ route('section.applications.index', ['status' => $status]) }}" class="flex items-center justify-between hover:bg-gray-50 p-2 rounded transition">
+                    @forelse($assignmentsByStatus as $status => $count)
+                    <div class="flex items-center justify-between p-2 rounded">
                         <span class="text-sm text-gray-600 capitalize">{{ str_replace('_', ' ', $status) }}</span>
                         <span class="px-3 py-1 text-sm font-medium rounded-full 
                             @if($status === 'completed') bg-green-100 text-green-800
-                            @elseif($status === 'pending' || $status === 'submitted') bg-yellow-100 text-yellow-800
+                            @elseif($status === 'pending') bg-yellow-100 text-yellow-800
                             @elseif($status === 'rejected') bg-red-100 text-red-800
-                            @else bg-blue-100 text-blue-800 @endif">
+                            @elseif($status === 'in_progress') bg-blue-100 text-blue-800
+                            @else bg-gray-100 text-gray-800 @endif">
                             {{ $count }}
                         </span>
-                    </a>
+                    </div>
                     @empty
-                    <p class="text-sm text-gray-500">No applications yet.</p>
+                    <p class="text-sm text-gray-500">No assignments yet.</p>
                     @endforelse
                 </div>
             </div>

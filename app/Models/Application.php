@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -20,11 +21,23 @@ class Application extends Model
     const STATUS_COMPLETED = 'completed';
     const STATUS_REJECTED = 'rejected';
 
+    // Payment status constants
+    const PAYMENT_PENDING = 'pending';
+    const PAYMENT_PAID = 'paid';
+    const PAYMENT_FAILED = 'failed';
+    const PAYMENT_REFUNDED = 'refunded';
+
     protected $fillable = [
         'customer_id',
         'assigned_to',
+        'assigned_accessories_manager_id',
+        'assigned_section_manager_id',
+        'assigned_billing_manager_id',
         'reference_number',
         'status',
+        'payment_status',
+        'payment_amount',
+        'paid_at',
         'submitted_at',
         'completed_at',
     ];
@@ -32,6 +45,8 @@ class Application extends Model
     protected $casts = [
         'submitted_at' => 'datetime',
         'completed_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'payment_amount' => 'decimal:2',
     ];
 
     /**
@@ -48,6 +63,48 @@ class Application extends Model
     public function assignedProcessor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /**
+     * Get the accessories manager assigned to the application.
+     */
+    public function assignedAccessoriesManager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_accessories_manager_id');
+    }
+
+    /**
+     * Get the section manager assigned to the application.
+     */
+    public function assignedSectionManager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_section_manager_id');
+    }
+
+    /**
+     * Get the billing manager assigned to the application.
+     */
+    public function assignedBillingManager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_billing_manager_id');
+    }
+
+    /**
+     * Get all section managers assigned to this application (many-to-many).
+     */
+    public function sectionManagers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'application_section_assignments', 'application_id', 'section_manager_id')
+            ->withPivot(['status', 'notes', 'assigned_by', 'completed_at'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Get section assignments for this application.
+     */
+    public function sectionAssignments(): HasMany
+    {
+        return $this->hasMany(ApplicationSectionAssignment::class);
     }
 
     /**
@@ -124,6 +181,35 @@ class Application extends Model
             self::STATUS_COMPLETED,
             self::STATUS_REJECTED,
         ];
+    }
+
+    /**
+     * Get all valid payment statuses.
+     */
+    public static function getPaymentStatuses(): array
+    {
+        return [
+            self::PAYMENT_PENDING,
+            self::PAYMENT_PAID,
+            self::PAYMENT_FAILED,
+            self::PAYMENT_REFUNDED,
+        ];
+    }
+
+    /**
+     * Check if payment is pending.
+     */
+    public function isPaymentPending(): bool
+    {
+        return $this->payment_status === self::PAYMENT_PENDING;
+    }
+
+    /**
+     * Check if payment is completed.
+     */
+    public function isPaid(): bool
+    {
+        return $this->payment_status === self::PAYMENT_PAID;
     }
 
     /**

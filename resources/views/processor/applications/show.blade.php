@@ -163,6 +163,55 @@
             </div>
         </div>
 
+        <!-- Assign to Accessories Manager -->
+        @if($application->status === 'submitted' || $application->status === 'under_review')
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Assign to Accessories Manager</h2>
+            </div>
+            <div class="p-6">
+                @if($application->assignedAccessoriesManager)
+                <div class="flex items-center justify-between mb-4 p-3 bg-green-50 rounded-lg">
+                    <div>
+                        <p class="text-sm font-medium text-green-800">Currently assigned to:</p>
+                        <p class="text-sm text-green-700">{{ $application->assignedAccessoriesManager->name }}</p>
+                    </div>
+                </div>
+                @endif
+                
+                @php
+                    $accessoriesManagers = \App\Models\User::where('district_id', auth()->user()->district_id)
+                        ->where('role', \App\Models\User::ROLE_ACCESSORIES_MANAGER)
+                        ->where('status', \App\Models\User::STATUS_ACTIVE)
+                        ->orderBy('name')
+                        ->get();
+                @endphp
+                
+                @if($accessoriesManagers->count() > 0)
+                <form action="{{ route('processor.applications.assign-accessories', $application) }}" method="POST">
+                    @csrf
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select Accessories Manager</label>
+                        <select name="accessories_manager_id" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
+                            <option value="">-- Select --</option>
+                            @foreach($accessoriesManagers as $manager)
+                            <option value="{{ $manager->id }}" {{ $application->assigned_accessories_manager_id == $manager->id ? 'selected' : '' }}>
+                                {{ $manager->name }} ({{ $manager->email }})
+                            </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        {{ $application->assignedAccessoriesManager ? 'Reassign' : 'Assign' }} to Accessories Manager
+                    </button>
+                </form>
+                @else
+                <p class="text-sm text-gray-500">No accessories managers available in your district.</p>
+                @endif
+            </div>
+        </div>
+        @endif
+
         <!-- Status History -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">

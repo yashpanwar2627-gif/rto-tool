@@ -76,6 +76,23 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Vahan AFMS Route (for admin roles)
+    |--------------------------------------------------------------------------
+    */
+    $adminRoles = implode(',', [
+        User::ROLE_SUPER_ADMIN,
+        User::ROLE_PARTNER,
+        User::ROLE_ADMIN_STATE,
+        User::ROLE_ADMIN_DISTRICT,
+    ]);
+    Route::middleware(['role:' . $adminRoles])->group(function () {
+        Route::get('/vahan-afms', function () {
+            return view('vahan.afms');
+        })->name('vahan.afms');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
     | Super Admin & Partner Routes
     |--------------------------------------------------------------------------
     */
@@ -84,6 +101,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/api/district-users', [AdminDashboardController::class, 'getDistrictUsers'])->name('api.district-users');
         Route::get('/api/state-stats', [AdminDashboardController::class, 'getStateStats'])->name('api.state-stats');
         Route::get('/api/district-applications', [AdminDashboardController::class, 'getDistrictApplications'])->name('api.district-applications');
+        Route::get('/api/district-users-list', [AdminDashboardController::class, 'getDistrictUsersList'])->name('api.district-users-list');
         Route::resource('users', UserController::class);
         
         // Application Management
@@ -151,6 +169,7 @@ Route::middleware('auth')->group(function () {
         // Applications
         Route::resource('applications', \App\Http\Controllers\Processor\ApplicationController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
         Route::post('/applications/{application}/submit', [\App\Http\Controllers\Processor\ApplicationController::class, 'submit'])->name('applications.submit');
+        Route::post('/applications/{application}/assign-accessories', [\App\Http\Controllers\Processor\ApplicationController::class, 'assignToAccessories'])->name('applications.assign-accessories');
         
         // Documents
         Route::get('/documents/{document}', [\App\Http\Controllers\Processor\DocumentController::class, 'show'])->name('documents.show');
@@ -164,7 +183,14 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::middleware(['role:' . User::ROLE_BILLING_MANAGER])->prefix('billing')->name('billing.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'billingDashboard'])->name('dashboard');
+        Route::get('/dashboard', [\App\Http\Controllers\Billing\BillingDashboardController::class, 'index'])->name('dashboard');
+        
+        // Applications
+        Route::get('/applications', [\App\Http\Controllers\Billing\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{application}', [\App\Http\Controllers\Billing\ApplicationController::class, 'show'])->name('applications.show');
+        Route::post('/applications/{application}/mark-paid', [\App\Http\Controllers\Billing\ApplicationController::class, 'markPaid'])->name('applications.mark-paid');
+        Route::post('/applications/{application}/mark-failed', [\App\Http\Controllers\Billing\ApplicationController::class, 'markFailed'])->name('applications.mark-failed');
+        Route::post('/applications/{application}/refund', [\App\Http\Controllers\Billing\ApplicationController::class, 'refund'])->name('applications.refund');
     });
 
     /*
@@ -178,8 +204,10 @@ Route::middleware('auth')->group(function () {
         // Applications
         Route::get('/applications', [Accessories\ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/applications/{application}', [Accessories\ApplicationController::class, 'show'])->name('applications.show');
-        Route::post('/applications/{application}/assign', [Accessories\ApplicationController::class, 'assign'])->name('applications.assign');
-        Route::post('/applications/{application}/unassign', [Accessories\ApplicationController::class, 'unassign'])->name('applications.unassign');
+        Route::post('/applications/{application}/assign-section', [Accessories\ApplicationController::class, 'assignToSection'])->name('applications.assign-section');
+        Route::post('/applications/{application}/assign-billing', [Accessories\ApplicationController::class, 'assignToBilling'])->name('applications.assign-billing');
+        Route::post('/applications/{application}/unassign-section', [Accessories\ApplicationController::class, 'unassignSection'])->name('applications.unassign-section');
+        Route::post('/applications/{application}/unassign-billing', [Accessories\ApplicationController::class, 'unassignBilling'])->name('applications.unassign-billing');
 
         // Section Users Management
         Route::get('/section-users', [Accessories\SectionUserController::class, 'index'])->name('section-users.index');

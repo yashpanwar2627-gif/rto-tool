@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Accessories;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\ApplicationSectionAssignment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,36 +13,43 @@ use Illuminate\View\View;
 class ApplicationController extends Controller
 {
     /**
-     * Display a listing of applications in the accessories manager's district.
+     * Display a listing of applications assigned to this accessories manager.
      */
     public function index(Request $request): View
     {
         $user = auth()->user();
         $district = $user->district;
-        $districtName = $district ? $district->name : null;
 
-        $query = Application::with(['customer', 'assignedProcessor', 'vehicleDetail'])
-            ->whereHas('vehicleDetail', function ($q) use ($districtName) {
-                $q->where('city', $districtName);
-            });
+        // Only show applications assigned to this accessories manager
+        $query = Application::with(['customer', 'assignedProcessor', 'sectionManagers', 'assignedBillingManager', 'vehicleDetail'])
+            ->where('assigned_accessories_manager_id', $user->id);
 
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Filter by assignment
-        if ($request->filled('assignment')) {
-            if ($request->assignment === 'assigned') {
-                $query->whereNotNull('assigned_to');
-            } elseif ($request->assignment === 'unassigned') {
-                $query->whereNull('assigned_to');
+        // Filter by payment status
+        if ($request->filled('payment_status')) {
+            $query->where('payment_status', $request->payment_status);
+        }
+
+        // Filter by section assignment
+        if ($request->filled('section_assignment')) {
+            if ($request->section_assignment === 'assigned') {
+                $query->whereHas('sectionManagers');
+            } elseif ($request->section_assignment === 'unassigned') {
+                $query->whereDoesntHave('sectionManagers');
             }
         }
 
-        // Filter by processor
-        if ($request->filled('processor_id')) {
-            $query->where('assigned_to', $request->processor_id);
+        // Filter by billing assignment
+        if ($request->filled('billing_assignment')) {
+            if ($request->billing_assignment === 'assigned') {
+                $query->whereNotNull('assigned_billing_manager_id');
+            } elseif ($request->billing_assignment === 'unassigned') {
+                $query->whereNull('assigned_billing_manager_id');
+            }
         }
 
         // Search
@@ -61,14 +69,21 @@ class ApplicationController extends Controller
 
         $applications = $query->latest()->paginate(15)->withQueryString();
 
-        // Get processors in this district for filter dropdown
-        $processors = User::where('district_id', $user->district_id)
-            ->where('role', User::ROLE_DOCUMENT_PROCESSOR)
+        // Get section managers in this district for assignment
+        $sectionManagers = User::where('district_id', $user->district_id)
+            ->whereIn('role', User::getAccessorySectionRoles())
             ->where('status', User::STATUS_ACTIVE)
             ->orderBy('name')
             ->get();
 
-        return view('accessories.applications.index', compact('applications', 'processors', 'district'));
+        // Get billing managers in this district for assignment
+        $billingManagers = User::where('district_id', $user->district_id)
+            ->where('role', User::ROLE_BILLING_MANAGER)
+            ->where('status', User::STATUS_ACTIVE)
+            ->orderBy('name')
+            ->get();
+
+        return view('accessories.applications.index', compact('applications', 'sectionManagers', 'billingManagers', 'district'));
     }
 
     /**
@@ -78,96 +93,207 @@ class ApplicationController extends Controller
     {
         $user = auth()->user();
         $district = $user->district;
-        $districtName = $district ? $district->name : null;
 
-        // Verify application belongs to this district
-        if (!$application->vehicleDetail || $application->vehicleDetail->city !== $districtName) {
+        // Verify application is assigned to this accessories manager
+        if ($application->assigned_accessories_manager_id !== $user->id) {
             abort(403, 'You do not have access to this application.');
         }
 
-        $application->load(['customer', 'assignedProcessor', 'vehicleDetail', 'documents', 'statusHistory.changedBy']);
+        $application->load(['customer', 'assignedProcessor', 'sectionManagers', 'sectionAssignments.sectionManager', 'assignedBillingManager', 'vehicleDetail', 'documents', 'statusHistory.changedBy']);
 
-        // Get processors in this district for assignment
-        $processors = User::where('district_id', $user->district_id)
-            ->where('role', User::ROLE_DOCUMENT_PROCESSOR)
+        // Get section managers in this district for assignment
+        $sectionManagers = User::where('district_id', $user->district_id)
+            ->whereIn('role', User::getAccessorySectionRoles())
             ->where('status', User::STATUS_ACTIVE)
             ->orderBy('name')
             ->get();
 
-        return view('accessories.applications.show', compact('application', 'processors', 'district'));
+        // Get billing managers in this district for assignment
+        $billingManagers = User::where('district_id', $user->district_id)
+            ->where('role', User::ROLE_BILLING_MANAGER)
+            ->where('status', User::STATUS_ACTIVE)
+            ->orderBy('name')
+            ->get();
+
+        // Get IDs of already assigned section managers
+        $assignedSectionManagerIds = $application->sectionManagers->pluck('id')->toArray();
+
+        return view('accessories.applications.show', compact('application', 'sectionManagers', 'billingManagers', 'district', 'assignedSectionManagerIds'));
     }
 
     /**
-     * Assign a processor to the application.
+     * Assign multiple section managers to the application.
      */
-    public function assign(Request $request, Application $application): RedirectResponse
+    public function assignToSection(Request $request, Application $application): RedirectResponse
     {
         $user = auth()->user();
-        $district = $user->district;
-        $districtName = $district ? $district->name : null;
 
-        // Verify application belongs to this district
-        if (!$application->vehicleDetail || $application->vehicleDetail->city !== $districtName) {
+        // Verify application is assigned to this accessories manager
+        if ($application->assigned_accessories_manager_id !== $user->id) {
             abort(403, 'You do not have access to this application.');
         }
 
         $request->validate([
-            'processor_id' => 'required|exists:users,id',
+            'section_manager_ids' => 'required|array|min:1',
+            'section_manager_ids.*' => 'exists:users,id',
         ]);
 
-        // Verify processor belongs to this district
-        $processor = User::where('id', $request->processor_id)
+        // Verify all section managers belong to this district and have section roles
+        $sectionManagers = User::whereIn('id', $request->section_manager_ids)
             ->where('district_id', $user->district_id)
-            ->where('role', User::ROLE_DOCUMENT_PROCESSOR)
-            ->first();
+            ->whereIn('role', User::getAccessorySectionRoles())
+            ->get();
 
-        if (!$processor) {
-            return back()->with('error', 'Invalid processor selected. Processor must be from your district.');
+        if ($sectionManagers->count() !== count($request->section_manager_ids)) {
+            return back()->with('error', 'One or more invalid section managers selected.');
         }
 
-        $oldProcessor = $application->assigned_to;
-        $application->update(['assigned_to' => $processor->id]);
+        $assignedNames = [];
+        foreach ($sectionManagers as $sectionManager) {
+            // Check if already assigned
+            $existingAssignment = ApplicationSectionAssignment::where('application_id', $application->id)
+                ->where('section_manager_id', $sectionManager->id)
+                ->first();
 
-        // Add status history
-        $note = $oldProcessor
-            ? "Reassigned from {$application->assignedProcessor->name} to {$processor->name}"
-            : "Assigned to {$processor->name}";
+            if (!$existingAssignment) {
+                ApplicationSectionAssignment::create([
+                    'application_id' => $application->id,
+                    'section_manager_id' => $sectionManager->id,
+                    'assigned_by' => $user->id,
+                    'status' => ApplicationSectionAssignment::STATUS_PENDING,
+                ]);
+                $assignedNames[] = $sectionManager->name;
+            }
+        }
 
-        $application->statusHistory()->create([
-            'from_status' => $application->status,
-            'to_status' => $application->status,
-            'notes' => $note,
-            'changed_by' => auth()->id(),
-        ]);
+        if (count($assignedNames) > 0) {
+            // Add status history
+            $application->statusHistory()->create([
+                'from_status' => $application->status,
+                'to_status' => $application->status,
+                'notes' => 'Assigned to Section Managers: ' . implode(', ', $assignedNames),
+                'changed_by' => $user->id,
+            ]);
 
-        return back()->with('success', "Application assigned to {$processor->name} successfully.");
+            return back()->with('success', 'Application assigned to ' . implode(', ', $assignedNames) . ' successfully.');
+        }
+
+        return back()->with('info', 'Selected section managers are already assigned.');
     }
 
     /**
-     * Unassign processor from the application.
+     * Assign to billing manager for payment processing.
      */
-    public function unassign(Application $application): RedirectResponse
+    public function assignToBilling(Request $request, Application $application): RedirectResponse
     {
         $user = auth()->user();
-        $district = $user->district;
-        $districtName = $district ? $district->name : null;
 
-        // Verify application belongs to this district
-        if (!$application->vehicleDetail || $application->vehicleDetail->city !== $districtName) {
+        // Verify application is assigned to this accessories manager
+        if ($application->assigned_accessories_manager_id !== $user->id) {
             abort(403, 'You do not have access to this application.');
         }
 
-        $processorName = $application->assignedProcessor ? $application->assignedProcessor->name : 'Unknown';
-        $application->update(['assigned_to' => null]);
+        $request->validate([
+            'billing_manager_id' => 'required|exists:users,id',
+            'payment_amount' => 'nullable|numeric|min:0',
+        ]);
+
+        // Verify billing manager belongs to this district
+        $billingManager = User::where('id', $request->billing_manager_id)
+            ->where('district_id', $user->district_id)
+            ->where('role', User::ROLE_BILLING_MANAGER)
+            ->first();
+
+        if (!$billingManager) {
+            return back()->with('error', 'Invalid billing manager selected.');
+        }
+
+        $updateData = [
+            'assigned_billing_manager_id' => $billingManager->id,
+            'payment_status' => Application::PAYMENT_PENDING,
+        ];
+
+        if ($request->filled('payment_amount')) {
+            $updateData['payment_amount'] = $request->payment_amount;
+        }
+
+        $application->update($updateData);
 
         // Add status history
         $application->statusHistory()->create([
             'from_status' => $application->status,
             'to_status' => $application->status,
-            'notes' => "Unassigned from {$processorName}",
+            'notes' => "Sent to Billing Manager: {$billingManager->name} for payment processing",
             'changed_by' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Processor unassigned from application successfully.');
+        return back()->with('success', "Application sent to {$billingManager->name} for payment processing.");
+    }
+
+    /**
+     * Unassign a specific section manager from the application.
+     */
+    public function unassignSection(Request $request, Application $application): RedirectResponse
+    {
+        $user = auth()->user();
+
+        // Verify application is assigned to this accessories manager
+        if ($application->assigned_accessories_manager_id !== $user->id) {
+            abort(403, 'You do not have access to this application.');
+        }
+
+        $request->validate([
+            'section_manager_id' => 'required|exists:users,id',
+        ]);
+
+        $assignment = ApplicationSectionAssignment::where('application_id', $application->id)
+            ->where('section_manager_id', $request->section_manager_id)
+            ->first();
+
+        if (!$assignment) {
+            return back()->with('error', 'Section manager is not assigned to this application.');
+        }
+
+        $sectionManagerName = $assignment->sectionManager->name ?? 'Unknown';
+        $assignment->delete();
+
+        // Add status history
+        $application->statusHistory()->create([
+            'from_status' => $application->status,
+            'to_status' => $application->status,
+            'notes' => "Unassigned from Section Manager: {$sectionManagerName}",
+            'changed_by' => $user->id,
+        ]);
+
+        return back()->with('success', "{$sectionManagerName} unassigned from application successfully.");
+    }
+
+    /**
+     * Unassign billing manager from the application.
+     */
+    public function unassignBilling(Application $application): RedirectResponse
+    {
+        $user = auth()->user();
+
+        // Verify application is assigned to this accessories manager
+        if ($application->assigned_accessories_manager_id !== $user->id) {
+            abort(403, 'You do not have access to this application.');
+        }
+
+        $billingManagerName = $application->assignedBillingManager ? $application->assignedBillingManager->name : 'Unknown';
+        $application->update([
+            'assigned_billing_manager_id' => null,
+            'payment_status' => Application::PAYMENT_PENDING,
+        ]);
+
+        // Add status history
+        $application->statusHistory()->create([
+            'from_status' => $application->status,
+            'to_status' => $application->status,
+            'notes' => "Unassigned from Billing Manager: {$billingManagerName}",
+            'changed_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', 'Billing manager unassigned from application successfully.');
     }
 }

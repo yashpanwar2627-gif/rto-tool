@@ -17,19 +17,15 @@ class AccessoriesDashboardController extends Controller
         $user = auth()->user();
         $districtId = $user->district_id;
         $district = $user->district;
-        $districtName = $district ? $district->name : null;
 
-        // Get applications in this district (by vehicle's city)
-        $applicationsQuery = Application::whereHas('vehicleDetail', function ($q) use ($districtName) {
-            $q->where('city', $districtName);
-        });
+        // Get applications assigned to this accessories manager
+        $applicationsQuery = Application::where('assigned_accessories_manager_id', $user->id);
 
         $stats = [
             'total_applications' => (clone $applicationsQuery)->count(),
-            'pending_assignment' => (clone $applicationsQuery)->whereNull('assigned_to')
-                ->whereIn('status', [Application::STATUS_SUBMITTED, Application::STATUS_UNDER_REVIEW])
-                ->count(),
-            'assigned_applications' => (clone $applicationsQuery)->whereNotNull('assigned_to')->count(),
+            'pending_section' => (clone $applicationsQuery)->whereNull('assigned_section_manager_id')->count(),
+            'pending_billing' => (clone $applicationsQuery)->whereNull('assigned_billing_manager_id')->count(),
+            'pending_payment' => (clone $applicationsQuery)->where('payment_status', Application::PAYMENT_PENDING)->count(),
             'completed_applications' => (clone $applicationsQuery)->where('status', Application::STATUS_COMPLETED)->count(),
         ];
 
@@ -40,17 +36,28 @@ class AccessoriesDashboardController extends Controller
             ->pluck('count', 'status')
             ->toArray();
 
-        // Get processors in this district
-        $processors = User::where('district_id', $districtId)
-            ->where('role', User::ROLE_DOCUMENT_PROCESSOR)
+        // Applications by payment status
+        $applicationsByPaymentStatus = (clone $applicationsQuery)
+            ->selectRaw('payment_status, count(*) as count')
+            ->groupBy('payment_status')
+            ->pluck('count', 'payment_status')
+            ->toArray();
+
+        // Get section managers in this district
+        $sectionManagers = User::where('district_id', $districtId)
+            ->whereIn('role', User::getAccessorySectionRoles())
             ->where('status', User::STATUS_ACTIVE)
             ->get();
 
-        // Recent applications
-        $recentApplications = Application::with(['customer', 'assignedProcessor', 'vehicleDetail'])
-            ->whereHas('vehicleDetail', function ($q) use ($districtName) {
-                $q->where('city', $districtName);
-            })
+        // Get billing managers in this district
+        $billingManagers = User::where('district_id', $districtId)
+            ->where('role', User::ROLE_BILLING_MANAGER)
+            ->where('status', User::STATUS_ACTIVE)
+            ->get();
+
+        // Recent applications assigned to this accessories manager
+        $recentApplications = Application::with(['customer', 'assignedProcessor', 'assignedSectionManager', 'assignedBillingManager', 'vehicleDetail'])
+            ->where('assigned_accessories_manager_id', $user->id)
             ->latest()
             ->take(5)
             ->get();
@@ -58,7 +65,9 @@ class AccessoriesDashboardController extends Controller
         return view('accessories.dashboard', compact(
             'stats',
             'applicationsByStatus',
-            'processors',
+            'applicationsByPaymentStatus',
+            'sectionManagers',
+            'billingManagers',
             'recentApplications',
             'district'
         ));

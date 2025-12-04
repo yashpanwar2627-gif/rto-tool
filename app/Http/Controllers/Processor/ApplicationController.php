@@ -169,4 +169,40 @@ class ApplicationController extends Controller
                 ->with('error', $e->getMessage());
         }
     }
+
+    /**
+     * Assign application to an accessories manager.
+     */
+    public function assignToAccessories(Request $request, Application $application): RedirectResponse
+    {
+        $request->validate([
+            'accessories_manager_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+        
+        // Verify the selected user is an accessories manager in the same district
+        $accessoriesManager = \App\Models\User::where('id', $request->accessories_manager_id)
+            ->where('role', \App\Models\User::ROLE_ACCESSORIES_MANAGER)
+            ->where('district_id', $user->district_id)
+            ->first();
+
+        if (!$accessoriesManager) {
+            return back()->with('error', 'Invalid accessories manager selected.');
+        }
+
+        $application->update([
+            'assigned_accessories_manager_id' => $accessoriesManager->id,
+        ]);
+
+        // Add status history
+        $application->statusHistory()->create([
+            'from_status' => $application->status,
+            'to_status' => $application->status,
+            'notes' => "Assigned to Accessories Manager: {$accessoriesManager->name}",
+            'changed_by' => $user->id,
+        ]);
+
+        return back()->with('success', "Application assigned to {$accessoriesManager->name} successfully.");
+    }
 }

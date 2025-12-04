@@ -48,14 +48,17 @@
                         @if(auth()->user()->isSuperAdmin() || auth()->user()->isPartner())
                         <a href="{{ route('admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Users</a>
                         <a href="{{ route('admin.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        <a href="{{ route('vahan.afms') }}" class="text-sm text-gray-600 hover:text-gray-900">Vahan AFMS</a>
                         @endif
                         @if(auth()->user()->isAdminState())
                         <a href="{{ route('state-admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Users</a>
                         <a href="{{ route('state-admin.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        <a href="{{ route('vahan.afms') }}" class="text-sm text-gray-600 hover:text-gray-900">Vahan AFMS</a>
                         @endif
                         @if(auth()->user()->isAdminDistrict())
                         <a href="{{ route('district-admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Users</a>
                         <a href="{{ route('district-admin.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        <a href="{{ route('vahan.afms') }}" class="text-sm text-gray-600 hover:text-gray-900">Vahan AFMS</a>
                         @endif
                         @if(auth()->user()->role === 'accessories_manager')
                         <a href="{{ route('accessories.section-users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Section Users</a>

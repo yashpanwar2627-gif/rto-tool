@@ -7,7 +7,8 @@
     <div class="mb-8">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Applications</h1>
+                <h1 class="text-2xl font-bold text-gray-900">My Applications</h1>
+                <p class="text-gray-600">Applications assigned to you for review</p>
                 @if($district)
                 <p class="text-sm text-orange-600 mt-1">District: {{ $district->name }}</p>
                 @endif
@@ -27,29 +28,27 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
                     <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                         <option value="">All Statuses</option>
-                        <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                        <option value="submitted" {{ request('status') === 'submitted' ? 'selected' : '' }}>Submitted</option>
-                        <option value="under_review" {{ request('status') === 'under_review' ? 'selected' : '' }}>Under Review</option>
-                        <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>Verified</option>
-                        <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Completed</option>
-                        <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Assignment</label>
-                    <select name="assignment" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">All</option>
-                        <option value="assigned" {{ request('assignment') === 'assigned' ? 'selected' : '' }}>Assigned</option>
-                        <option value="unassigned" {{ request('assignment') === 'unassigned' ? 'selected' : '' }}>Unassigned</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Processor</label>
-                    <select name="processor_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">All Processors</option>
-                        @foreach($processors as $processor)
-                        <option value="{{ $processor->id }}" {{ request('processor_id') == $processor->id ? 'selected' : '' }}>{{ $processor->name }}</option>
+                        @foreach(\App\Models\Application::getStatuses() as $status)
+                        <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $status)) }}</option>
                         @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Payment Status</label>
+                    <select name="payment_status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All</option>
+                        <option value="pending" {{ request('payment_status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="paid" {{ request('payment_status') === 'paid' ? 'selected' : '' }}>Paid</option>
+                        <option value="failed" {{ request('payment_status') === 'failed' ? 'selected' : '' }}>Failed</option>
+                        <option value="refunded" {{ request('payment_status') === 'refunded' ? 'selected' : '' }}>Refunded</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Section Assignment</label>
+                    <select name="section_assignment" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All</option>
+                        <option value="assigned" {{ request('section_assignment') === 'assigned' ? 'selected' : '' }}>Assigned to Section</option>
+                        <option value="unassigned" {{ request('section_assignment') === 'unassigned' ? 'selected' : '' }}>Not Assigned</option>
                     </select>
                 </div>
                 <div class="flex items-end gap-2">
@@ -60,6 +59,18 @@
         </div>
     </div>
 
+    @if(session('success'))
+    <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
+        {{ session('success') }}
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+        {{ session('error') }}
+    </div>
+    @endif
+
     <!-- Applications Table -->
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <table class="min-w-full divide-y divide-gray-200">
@@ -69,8 +80,9 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Section</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Billing</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
             </thead>
@@ -95,21 +107,34 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                         <span class="px-2 py-1 text-xs font-medium rounded-full 
                             @if($application->status === 'completed') bg-green-100 text-green-800
-                            @elseif($application->status === 'pending' || $application->status === 'submitted') bg-yellow-100 text-yellow-800
+                            @elseif($application->status === 'submitted') bg-yellow-100 text-yellow-800
                             @elseif($application->status === 'rejected') bg-red-100 text-red-800
                             @else bg-blue-100 text-blue-800 @endif">
                             {{ ucwords(str_replace('_', ' ', $application->status ?? 'pending')) }}
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        @if($application->assignedProcessor)
-                        <div class="text-sm text-gray-900">{{ $application->assignedProcessor->name }}</div>
+                        <span class="px-2 py-1 text-xs font-medium rounded-full 
+                            @if($application->payment_status === 'paid') bg-green-100 text-green-800
+                            @elseif($application->payment_status === 'pending') bg-yellow-100 text-yellow-800
+                            @elseif($application->payment_status === 'failed') bg-red-100 text-red-800
+                            @else bg-gray-100 text-gray-800 @endif">
+                            {{ ucfirst($application->payment_status ?? 'pending') }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @if($application->assignedSectionManager)
+                        <div class="text-sm text-gray-900">{{ $application->assignedSectionManager->name }}</div>
                         @else
                         <span class="text-sm text-orange-500">Not Assigned</span>
                         @endif
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {{ $application->created_at->format('d M Y') }}
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        @if($application->assignedBillingManager)
+                        <div class="text-sm text-gray-900">{{ $application->assignedBillingManager->name }}</div>
+                        @else
+                        <span class="text-sm text-orange-500">Not Assigned</span>
+                        @endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <a href="{{ route('accessories.applications.show', $application) }}" class="text-blue-600 hover:text-blue-900">View</a>
@@ -117,7 +142,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">No applications found.</td>
+                    <td colspan="8" class="px-6 py-4 text-center text-gray-500">No applications assigned to you yet.</td>
                 </tr>
                 @endforelse
             </tbody>
