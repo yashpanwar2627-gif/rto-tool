@@ -18,27 +18,40 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
+        // Exclude only super_admin from all counts
         $stats = [
-            'total_users' => User::count(),
-            'active_users' => User::where('status', User::STATUS_ACTIVE)->count(),
-            'partners' => User::where('role', User::ROLE_PARTNER)->count(),
+            'total_users' => User::where('role', '!=', User::ROLE_SUPER_ADMIN)->count(),
+            'active_users' => User::where('status', User::STATUS_ACTIVE)
+                ->where('role', '!=', User::ROLE_SUPER_ADMIN)
+                ->count(),
+            'admins' => User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])->count(),
             'customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
             'applications' => Application::count(),
             'pending_applications' => Application::where('status', 'pending')->count(),
         ];
 
-        $usersByRole = User::selectRaw('role, count(*) as count')
+        $usersByRole = User::where('role', '!=', User::ROLE_SUPER_ADMIN)
+            ->selectRaw('role, count(*) as count')
             ->groupBy('role')
             ->pluck('count', 'role')
             ->toArray();
 
-        // Users by State
+        // Users by State - count users by district's state (excluding only super_admin)
         $usersByState = State::where('is_active', true)
-            ->withCount('users')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->map(function ($state) {
+                $districtIds = District::where('state_id', $state->id)->pluck('id');
+                $state->users_count = User::where('role', '!=', User::ROLE_SUPER_ADMIN)
+                    ->where(function ($q) use ($state, $districtIds) {
+                        $q->where('state_id', $state->id)
+                          ->orWhereIn('district_id', $districtIds);
+                    })
+                    ->count();
+                return $state;
+            });
 
-        $recentUsers = User::latest()->take(5)->get();
+        $recentUsers = User::where('role', '!=', User::ROLE_SUPER_ADMIN)->latest()->take(5)->get();
         $recentApplications = Application::with('customer')->latest()->take(5)->get();
 
         return view('admin.dashboard', compact('stats', 'usersByRole', 'usersByState', 'recentUsers', 'recentApplications'));
@@ -50,7 +63,7 @@ class AdminDashboardController extends Controller
     public function getDistrictUsers(Request $request): JsonResponse
     {
         $stateId = $request->state_id;
-        $type = $request->type ?? 'all'; // all, active, partners
+        $type = $request->type ?? 'all'; // all, active, admins
         
         $query = District::where('state_id', $stateId)
             ->where('is_active', true)
@@ -60,9 +73,9 @@ class AdminDashboardController extends Controller
             $districts = $query->withCount(['users' => function ($q) {
                 $q->where('status', User::STATUS_ACTIVE);
             }])->get(['id', 'name']);
-        } elseif ($type === 'partners') {
+        } elseif ($type === 'admins') {
             $districts = $query->withCount(['users' => function ($q) {
-                $q->where('role', User::ROLE_PARTNER);
+                $q->whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT]);
             }])->get(['id', 'name']);
         } else {
             $districts = $query->withCount('users')->get(['id', 'name']);
@@ -76,7 +89,7 @@ class AdminDashboardController extends Controller
      */
     public function getStateStats(Request $request): JsonResponse
     {
-        $type = $request->type; // active, partners, applications
+        $type = $request->type; // active, admins, applications
         
         $states = State::where('is_active', true)->orderBy('name')->get();
         $result = [];
@@ -85,14 +98,22 @@ class AdminDashboardController extends Controller
             $count = 0;
             
             if ($type === 'active') {
-                // Count users by district_id (district belongs to state)
+                // Count active users by state_id or district's state (excluding only super_admin)
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
                 $count = User::where('status', User::STATUS_ACTIVE)
-                    ->whereIn('district_id', $districtIds)
+                    ->where('role', '!=', User::ROLE_SUPER_ADMIN)
+                    ->where(function ($q) use ($state, $districtIds) {
+                        $q->where('state_id', $state->id)
+                          ->orWhereIn('district_id', $districtIds);
+                    })
                     ->count();
-            } elseif ($type === 'partners') {
-                $count = User::where('state_id', $state->id)
-                    ->where('role', User::ROLE_PARTNER)
+            } elseif ($type === 'admins') {
+                $districtIds = District::where('state_id', $state->id)->pluck('id');
+                $count = User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])
+                    ->where(function ($q) use ($state, $districtIds) {
+                        $q->where('state_id', $state->id)
+                          ->orWhereIn('district_id', $districtIds);
+                    })
                     ->count();
             } elseif ($type === 'applications') {
                 $count = Application::whereHas('vehicleDetail', function ($q) use ($state) {

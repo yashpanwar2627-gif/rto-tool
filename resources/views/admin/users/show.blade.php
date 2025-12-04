@@ -79,7 +79,7 @@
                     <p class="mt-1 text-gray-900">{{ $user->last_login_ip ?? 'N/A' }}</p>
                 </div>
 
-                @if($user->role === 'partner' && $user->state)
+                @if($user->role === 'admin' && $user->state)
                 <div>
                     <h3 class="text-sm font-medium text-gray-500">Assigned State</h3>
                     <p class="mt-1">
@@ -90,26 +90,15 @@
                 </div>
                 @endif
 
-                @if($user->role === 'admin' && $user->district)
-                <div>
-                    <h3 class="text-sm font-medium text-gray-500">Assigned District</h3>
-                    <p class="mt-1">
-                        <span class="px-3 py-1 text-sm font-medium rounded-full bg-indigo-100 text-indigo-800">
-                            {{ $user->district->name }} ({{ $user->district->state->name }})
-                        </span>
-                    </p>
-                </div>
-                @endif
-
                 <div>
                     <h3 class="text-sm font-medium text-gray-500">Joined</h3>
                     <p class="mt-1 text-gray-900">{{ $user->created_at->format('M d, Y H:i') }}</p>
                 </div>
 
-                @if($user->partner)
+                @if($user->admin)
                 <div>
-                    <h3 class="text-sm font-medium text-gray-500">Partner</h3>
-                    <p class="mt-1 text-gray-900">{{ $user->partner->name }}</p>
+                    <h3 class="text-sm font-medium text-gray-500">Admin</h3>
+                    <p class="mt-1 text-gray-900">{{ $user->admin->name }}</p>
                 </div>
                 @endif
             </div>

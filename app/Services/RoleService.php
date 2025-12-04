@@ -16,22 +16,32 @@ class RoleService
         User::ROLE_SUPER_ADMIN => [
             User::ROLE_SUPER_ADMIN,
             User::ROLE_PARTNER,
-            User::ROLE_ADMIN,
+            User::ROLE_ADMIN_STATE,
+            User::ROLE_ADMIN_DISTRICT,
             User::ROLE_DOCUMENT_PROCESSOR,
             User::ROLE_BILLING_MANAGER,
             User::ROLE_ACCESSORIES_MANAGER,
             User::ROLE_CUSTOMER,
         ],
         User::ROLE_PARTNER => [
-            User::ROLE_ADMIN,
+            User::ROLE_ADMIN_STATE,
+            User::ROLE_ADMIN_DISTRICT,
             User::ROLE_DOCUMENT_PROCESSOR,
             User::ROLE_BILLING_MANAGER,
             User::ROLE_ACCESSORIES_MANAGER,
         ],
-        User::ROLE_ADMIN => [
+        User::ROLE_ADMIN_STATE => [
+            User::ROLE_ADMIN_DISTRICT,
             User::ROLE_DOCUMENT_PROCESSOR,
             User::ROLE_BILLING_MANAGER,
             User::ROLE_ACCESSORIES_MANAGER,
+            User::ROLE_CUSTOMER,
+        ],
+        User::ROLE_ADMIN_DISTRICT => [
+            User::ROLE_DOCUMENT_PROCESSOR,
+            User::ROLE_BILLING_MANAGER,
+            User::ROLE_ACCESSORIES_MANAGER,
+            User::ROLE_CUSTOMER,
         ],
     ];
 

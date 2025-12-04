@@ -19,7 +19,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public const ROLE_SUPER_ADMIN = 'super_admin';
     public const ROLE_PARTNER = 'partner';
-    public const ROLE_ADMIN = 'admin';
+    public const ROLE_ADMIN_STATE = 'admin_state';
+    public const ROLE_ADMIN_DISTRICT = 'admin_district';
     public const ROLE_DOCUMENT_PROCESSOR = 'document_processor';
     public const ROLE_BILLING_MANAGER = 'billing_manager';
     public const ROLE_ACCESSORIES_MANAGER = 'accessories_manager';
@@ -85,15 +86,15 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get the partner that owns this user.
+     * Get the admin that owns this user.
      */
-    public function partner(): BelongsTo
+    public function admin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'partner_id');
     }
 
     /**
-     * Get users under this partner.
+     * Get users under this admin.
      */
     public function teamMembers(): HasMany
     {
@@ -101,7 +102,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get the state assigned to this user (for Partners).
+     * Get the state assigned to this user (for Admins).
      */
     public function state(): BelongsTo
     {
@@ -207,11 +208,27 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Check if user is an admin.
+     * Check if user is a state admin.
+     */
+    public function isAdminState(): bool
+    {
+        return $this->role === self::ROLE_ADMIN_STATE;
+    }
+
+    /**
+     * Check if user is a district admin.
+     */
+    public function isAdminDistrict(): bool
+    {
+        return $this->role === self::ROLE_ADMIN_DISTRICT;
+    }
+
+    /**
+     * Check if user is any type of admin (state or district).
      */
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return in_array($this->role, [self::ROLE_ADMIN_STATE, self::ROLE_ADMIN_DISTRICT]);
     }
 
     /**
@@ -229,8 +246,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return match ($this->role) {
             self::ROLE_SUPER_ADMIN => 'admin.dashboard',
-            self::ROLE_PARTNER => 'partner.dashboard',
-            self::ROLE_ADMIN => 'project.dashboard',
+            self::ROLE_PARTNER => 'admin.dashboard',
+            self::ROLE_ADMIN_STATE => 'state-admin.dashboard',
+            self::ROLE_ADMIN_DISTRICT => 'district-admin.dashboard',
             self::ROLE_DOCUMENT_PROCESSOR => 'processor.dashboard',
             self::ROLE_BILLING_MANAGER => 'billing.dashboard',
             self::ROLE_ACCESSORIES_MANAGER => 'accessories.dashboard',
@@ -247,7 +265,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             self::ROLE_SUPER_ADMIN,
             self::ROLE_PARTNER,
-            self::ROLE_ADMIN,
+            self::ROLE_ADMIN_STATE,
+            self::ROLE_ADMIN_DISTRICT,
             self::ROLE_DOCUMENT_PROCESSOR,
             self::ROLE_BILLING_MANAGER,
             self::ROLE_ACCESSORIES_MANAGER,

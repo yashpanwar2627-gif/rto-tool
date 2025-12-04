@@ -65,6 +65,7 @@
                     @enderror
                 </div>
 
+                @if(!auth()->user()->isSuperAdmin() && !auth()->user()->isPartner())
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="form-group">
                         <label for="state_id" class="label">State</label>
@@ -146,6 +147,7 @@
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
+                @endif
 
                 @if(auth()->user()->isCustomer() && !auth()->user()->profile_completed)
                 <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -233,6 +235,10 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Searchable Select for State
     const stateTrigger = document.getElementById('state_select_trigger');
+    
+    // Only initialize if state/district fields exist (not for super admin)
+    if (!stateTrigger) return;
+    
     const stateDropdown = document.getElementById('state_dropdown');
     const stateSearch = document.getElementById('state_search');
     const stateOptions = document.getElementById('state_options');

@@ -29,16 +29,6 @@ class DashboardController extends Controller
     }
 
     /**
-     * Partner Dashboard.
-     */
-    public function partnerDashboard(): View
-    {
-        return view('dashboards.partner', [
-            'user' => auth()->user(),
-        ]);
-    }
-
-    /**
      * Project Admin Dashboard.
      */
     public function projectDashboard(): View

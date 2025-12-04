@@ -22,11 +22,11 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'users.delete', 'display_name' => 'Delete Users', 'group' => 'users'],
             ['name' => 'users.manage_roles', 'display_name' => 'Manage User Roles', 'group' => 'users'],
             
-            // Partner Management
-            ['name' => 'partners.view', 'display_name' => 'View Partners', 'group' => 'partners'],
-            ['name' => 'partners.create', 'display_name' => 'Create Partners', 'group' => 'partners'],
-            ['name' => 'partners.edit', 'display_name' => 'Edit Partners', 'group' => 'partners'],
-            ['name' => 'partners.delete', 'display_name' => 'Delete Partners', 'group' => 'partners'],
+            // Admin Management
+            ['name' => 'admins.view', 'display_name' => 'View Admins', 'group' => 'admins'],
+            ['name' => 'admins.create', 'display_name' => 'Create Admins', 'group' => 'admins'],
+            ['name' => 'admins.edit', 'display_name' => 'Edit Admins', 'group' => 'admins'],
+            ['name' => 'admins.delete', 'display_name' => 'Delete Admins', 'group' => 'admins'],
             
             // Applications
             ['name' => 'applications.view', 'display_name' => 'View Applications', 'group' => 'applications'],
@@ -73,25 +73,31 @@ class RolesAndPermissionsSeeder extends Seeder
             [
                 'name' => 'partner',
                 'display_name' => 'Partner',
-                'description' => 'Organization partner with team management access',
+                'description' => 'Full system access except deleting super admin',
+                'permissions' => Permission::all()->pluck('name')->toArray(),
+            ],
+            [
+                'name' => 'admin_state',
+                'display_name' => 'State Admin',
+                'description' => 'Administrator with state-level access',
                 'permissions' => [
                     'users.view', 'users.create', 'users.edit',
-                    'applications.view', 'applications.edit',
+                    'applications.view', 'applications.edit', 'applications.process',
                     'billing.view',
                     'accessories.view',
                     'reports.view', 'reports.export',
                 ],
             ],
             [
-                'name' => 'admin',
-                'display_name' => 'Project Admin',
-                'description' => 'Project-level administrator',
+                'name' => 'admin_district',
+                'display_name' => 'District Admin',
+                'description' => 'Administrator with district-level access',
                 'permissions' => [
                     'users.view', 'users.create', 'users.edit',
                     'applications.view', 'applications.edit', 'applications.process',
                     'billing.view',
                     'accessories.view',
-                    'reports.view',
+                    'reports.view', 'reports.export',
                 ],
             ],
             [

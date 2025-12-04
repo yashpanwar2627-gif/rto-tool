@@ -56,7 +56,9 @@
                     <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>
                     <select name="role" id="role" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('role') border-red-500 @enderror">
                         @foreach($roles as $role)
+                            @if($role !== 'super_admin' || auth()->user()->isSuperAdmin())
                         <option value="{{ $role }}" {{ old('role', $user->role) === $role ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $role)) }}</option>
+                            @endif
                         @endforeach
                     </select>
                     @error('role')
@@ -86,9 +88,9 @@
                     @enderror
                 </div>
 
-                <!-- State (for Partner role) -->
-                <div id="stateField" class="{{ old('role', $user->role) === 'partner' ? '' : 'hidden' }}">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">State (for Partner)</label>
+                <!-- State (for State Admin role) -->
+                <div id="stateField" class="{{ old('role', $user->role) === 'admin_state' ? '' : 'hidden' }}">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">State (for State Admin)</label>
                     <div class="relative">
                         <input type="text" id="stateSearch" placeholder="Search state..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" autocomplete="off" value="{{ $user->state ? $user->state->name : '' }}">
                         <input type="hidden" name="state_id" id="state_id" value="{{ old('state_id', $user->state_id) }}">
@@ -102,9 +104,9 @@
                     </div>
                 </div>
 
-                <!-- District (for Admin role) -->
-                <div id="districtField" class="{{ old('role', $user->role) === 'admin' ? '' : 'hidden' }}">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">District (for Admin)</label>
+                <!-- District (for District Admin role) -->
+                <div id="districtField" class="{{ old('role', $user->role) === 'admin_district' ? '' : 'hidden' }}">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">District (for District Admin)</label>
                     <div class="relative">
                         <input type="text" id="districtSearch" placeholder="Search district..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" autocomplete="off" value="{{ $user->district ? $user->district->name . ' (' . $user->district->state->name . ')' : '' }}">
                         <input type="hidden" name="district_id" id="district_id" value="{{ old('district_id', $user->district_id) }}">
@@ -145,17 +147,18 @@
         function toggleFields() {
             const role = roleSelect.value;
             
-            // Show state field for Partner
-            if (role === 'partner') {
+            // Show state field for State Admin
+            if (role === 'admin_state') {
                 stateField.classList.remove('hidden');
-            } else {
-                stateField.classList.add('hidden');
-            }
-            
-            // Show district field for Admin
-            if (role === 'admin') {
+                districtField.classList.add('hidden');
+            } 
+            // Show district field for District Admin
+            else if (role === 'admin_district') {
                 districtField.classList.remove('hidden');
-            } else {
+                stateField.classList.add('hidden');
+            } 
+            else {
+                stateField.classList.add('hidden');
                 districtField.classList.add('hidden');
             }
         }

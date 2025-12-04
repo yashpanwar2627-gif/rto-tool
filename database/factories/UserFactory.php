@@ -69,22 +69,22 @@ class UserFactory extends Factory
     }
 
     /**
-     * Create a partner user.
+     * Create a state admin user.
      */
-    public function partner(): static
+    public function adminState(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_PARTNER,
+            'role' => User::ROLE_ADMIN_STATE,
         ]);
     }
 
     /**
-     * Create an admin user.
+     * Create a district admin user.
      */
-    public function admin(): static
+    public function adminDistrict(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_ADMIN,
+            'role' => User::ROLE_ADMIN_DISTRICT,
         ]);
     }
 

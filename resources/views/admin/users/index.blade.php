@@ -20,20 +20,22 @@
     <!-- Filters -->
     <div class="bg-white rounded-lg shadow mb-6">
         <div class="p-4">
-            <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap gap-4">
+            <div class="flex flex-wrap gap-4" id="filterForm">
                 <div class="flex-1 min-w-[200px]">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or email..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <input type="text" id="searchInput" value="{{ request('search') }}" placeholder="Search by name or email..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div>
-                    <select name="role" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select id="roleFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">All Roles</option>
                         @foreach($roles as $role)
+                            @if($role !== 'super_admin')
                         <option value="{{ $role }}" {{ request('role') === $role ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $role)) }}</option>
+                            @endif
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">All Status</option>
                         @foreach($statuses as $status)
                         <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
@@ -41,7 +43,7 @@
                     </select>
                 </div>
                 <div id="stateFilterWrapper">
-                    <select name="state_id" id="filter_state_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select id="stateFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">All States</option>
                         @foreach($states as $state)
                         <option value="{{ $state->id }}" {{ request('state_id') == $state->id ? 'selected' : '' }}>{{ $state->name }}</option>
@@ -49,17 +51,22 @@
                     </select>
                 </div>
                 <div id="districtFilterWrapper">
-                    <select name="district_id" id="filter_district_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select id="districtFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">All Districts</option>
                         @foreach($districts as $district)
                         <option value="{{ $district->id }}" {{ request('district_id') == $district->id ? 'selected' : '' }}>{{ $district->name }}</option>
                         @endforeach
                     </select>
-                    <input type="hidden" id="selected_district_id" value="{{ request('district_id') }}">
                 </div>
-                <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">Filter</button>
-                <a href="{{ route('admin.users.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Reset</a>
-            </form>
+                <button type="button" id="filterBtn" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition inline-flex items-center">
+                    <span id="filterBtnText">Filter</span>
+                    <svg id="filterSpinner" class="animate-spin h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" style="display: none;">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+                <button type="button" id="resetBtn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Reset</button>
+            </div>
         </div>
     </div>
 
@@ -75,118 +82,156 @@
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @forelse($users as $user)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
-                                <span class="text-gray-600 font-medium">{{ strtoupper(substr($user->name, 0, 2)) }}</span>
-                            </div>
-                            <div class="ml-4">
-                                <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div>
-                                <div class="text-sm text-gray-500">{{ $user->email }}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                            {{ ucwords(str_replace('_', ' ', $user->role)) }}
-                        </span>
-                        @if($user->role === 'partner' && $user->state)
-                        <div class="text-xs text-purple-600 mt-1">{{ $user->state->name }}</div>
-                        @elseif($user->role === 'admin' && $user->district)
-                        <div class="text-xs text-indigo-600 mt-1">{{ $user->district->name }}</div>
-                        @endif
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 py-1 text-xs font-medium rounded-full 
-                            @if($user->status === 'active') bg-green-100 text-green-800
-                            @elseif($user->status === 'pending') bg-yellow-100 text-yellow-800
-                            @elseif($user->status === 'suspended') bg-red-100 text-red-800
-                            @else bg-gray-100 text-gray-800 @endif">
-                            {{ ucfirst($user->status) }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {{ $user->created_at->format('M d, Y') }}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <a href="{{ route('admin.users.show', $user) }}" class="text-blue-600 hover:text-blue-900 mr-3">View</a>
-                        <a href="{{ route('admin.users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
-                        @if($user->id !== auth()->id())
-                        <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:text-red-900">Delete</button>
-                        </form>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="5" class="px-6 py-4 text-center text-gray-500">No users found.</td>
-                </tr>
-                @endforelse
+            <tbody id="usersTableBody" class="bg-white divide-y divide-gray-200">
+                @include('admin.users._table_rows', ['users' => $users])
             </tbody>
         </table>
     </div>
 
     <!-- Pagination -->
-    <div class="mt-6">
+    <div class="mt-6" id="paginationContainer">
         {{ $users->withQueryString()->links() }}
     </div>
 </div>
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const roleSelect = document.querySelector('select[name="role"]');
+    const searchInput = document.getElementById('searchInput');
+    const roleFilter = document.getElementById('roleFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const stateFilter = document.getElementById('stateFilter');
+    const districtFilter = document.getElementById('districtFilter');
+    const filterBtn = document.getElementById('filterBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const filterBtnText = document.getElementById('filterBtnText');
+    const filterSpinner = document.getElementById('filterSpinner');
+    const usersTableBody = document.getElementById('usersTableBody');
+    const paginationContainer = document.getElementById('paginationContainer');
     const stateFilterWrapper = document.getElementById('stateFilterWrapper');
     const districtFilterWrapper = document.getElementById('districtFilterWrapper');
-    const stateSelect = document.getElementById('filter_state_id');
-    const districtSelect = document.getElementById('filter_district_id');
-    const selectedDistrictId = document.getElementById('selected_district_id')?.value;
 
-    // Toggle filters based on role
+    // Filter on Enter key in search input
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            filterUsers();
+        }
+    });
+
+    // Filter button click - only way to apply filters
+    filterBtn.addEventListener('click', filterUsers);
+
+    // Reset button click
+    resetBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        roleFilter.value = '';
+        statusFilter.value = '';
+        stateFilter.value = '';
+        districtFilter.value = '';
+        filterUsers();
+        // Update URL without reload
+        window.history.pushState({}, '', '{{ route("admin.users.index") }}');
+    });
+
+    // Load districts when state changes (no auto-filter)
+    stateFilter.addEventListener('change', function() {
+        loadDistricts(this.value);
+    });
+
+    // Toggle filters based on role (no auto-filter)
+    roleFilter.addEventListener('change', toggleFiltersBasedOnRole);
+    toggleFiltersBasedOnRole();
+
     function toggleFiltersBasedOnRole() {
-        const selectedRole = roleSelect?.value;
-        
-        if (selectedRole === 'admin') {
-            // Admin: Hide state, show district
-            stateFilterWrapper.classList.add('hidden');
-            districtFilterWrapper.classList.remove('hidden');
-            stateSelect.value = ''; // Clear state selection
-        } else if (selectedRole === 'partner') {
-            // Partner: Show state, hide district
+        const selectedRole = roleFilter.value;
+        if (selectedRole === 'admin_state') {
             stateFilterWrapper.classList.remove('hidden');
             districtFilterWrapper.classList.add('hidden');
-            districtSelect.value = ''; // Clear district selection
+            districtFilter.value = '';
+        } else if (selectedRole === 'admin_district') {
+            stateFilterWrapper.classList.add('hidden');
+            districtFilterWrapper.classList.remove('hidden');
+            stateFilter.value = '';
         } else {
-            // All other roles: Show both
             stateFilterWrapper.classList.remove('hidden');
             districtFilterWrapper.classList.remove('hidden');
         }
     }
 
-    if (roleSelect) {
-        roleSelect.addEventListener('change', toggleFiltersBasedOnRole);
-        toggleFiltersBasedOnRole(); // Initial check
-    }
+    function filterUsers(page = 1) {
+        // Show loading state
+        filterBtnText.textContent = 'Loading...';
+        filterSpinner.style.display = 'inline-block';
+        filterBtn.disabled = true;
+        usersTableBody.style.opacity = '0.5';
 
-    if (stateSelect && districtSelect) {
-        stateSelect.addEventListener('change', function() {
-            loadDistricts(this.value);
+        const params = new URLSearchParams();
+        if (searchInput.value) params.append('search', searchInput.value);
+        if (roleFilter.value) params.append('role', roleFilter.value);
+        if (statusFilter.value) params.append('status', statusFilter.value);
+        if (stateFilter.value) params.append('state_id', stateFilter.value);
+        if (districtFilter.value) params.append('district_id', districtFilter.value);
+        if (page > 1) params.append('page', page);
+
+        const url = '{{ route("admin.users.index") }}?' + params.toString();
+
+        // Update URL without reload
+        window.history.pushState({}, '', url);
+
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            }
+            throw new Error('Response is not JSON');
+        })
+        .then(data => {
+            if (data.html !== undefined) {
+                usersTableBody.innerHTML = data.html;
+                paginationContainer.innerHTML = data.pagination || '';
+                attachPaginationListeners();
+            }
+            // Reset button state
+            filterBtnText.textContent = 'Filter';
+            filterSpinner.style.display = 'none';
+            filterBtn.disabled = false;
+            usersTableBody.style.opacity = '1';
+        })
+        .catch(error => {
+            console.error('AJAX Error:', error);
+            // Reset button state on error
+            filterBtnText.textContent = 'Filter';
+            filterSpinner.style.display = 'none';
+            filterBtn.disabled = false;
+            usersTableBody.style.opacity = '1';
+            // Show error message
+            alert('Filter failed. Please try again.');
         });
-
-        // Load districts on page load if state is selected
-        if (stateSelect.value) {
-            loadDistricts(stateSelect.value, selectedDistrictId);
-        }
     }
+
+    function attachPaginationListeners() {
+        paginationContainer.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const url = new URL(this.href);
+                const page = url.searchParams.get('page') || 1;
+                filterUsers(page);
+            });
+        });
+    }
+
+    // Attach listeners on initial load
+    attachPaginationListeners();
 
     function loadDistricts(stateId, preselectedId = null) {
-        districtSelect.innerHTML = '<option value="">All Districts</option>';
-        
+        districtFilter.innerHTML = '<option value="">All Districts</option>';
         if (!stateId) return;
 
         fetch(`/api/districts?state_id=${stateId}`)
@@ -200,12 +245,18 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (preselectedId && district.id == preselectedId) {
                             option.selected = true;
                         }
-                        districtSelect.appendChild(option);
+                        districtFilter.appendChild(option);
                     });
                 }
             })
             .catch(error => console.error('Error loading districts:', error));
     }
+
+    // Load districts on page load if state is selected
+    if (stateFilter.value) {
+        loadDistricts(stateFilter.value, '{{ request("district_id") }}');
+    }
 });
 </script>
+@endpush
 @endsection

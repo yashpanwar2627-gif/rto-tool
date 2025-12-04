@@ -1,11 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'Super Admin Dashboard')
+@php
+    $dashboardTitle = match(auth()->user()->role) {
+        'super_admin' => 'Super Admin Dashboard',
+        'partner' => 'Partner Dashboard',
+        'admin_state' => 'State Admin Dashboard',
+        'admin_district' => 'District Admin Dashboard',
+        default => 'Admin Dashboard'
+    };
+@endphp
+
+@section('title', $dashboardTitle)
 
 @section('content')
 <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
     <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Super Admin Dashboard</h1>
+        <div class="flex items-center gap-3 mb-2">
+            <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+            <x-role-badge size="md" />
+        </div>
         <p class="text-gray-600">Welcome back, {{ auth()->user()->name }}</p>
     </div>
 
@@ -49,7 +62,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('partners')">
+        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('admins')">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-purple-100 text-purple-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,11 +70,11 @@
                     </svg>
                 </div>
                 <div class="ml-4">
-                    <p class="text-sm text-gray-600">Partners</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ $stats['partners'] }}</p>
+                    <p class="text-sm text-gray-600">Admins</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $stats['admins'] }}</p>
                 </div>
                 <div class="ml-auto">
-                    <svg class="w-5 h-5 text-gray-400 transform transition" id="partnersArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-gray-400 transform transition" id="adminsArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </div>
@@ -105,18 +118,18 @@
         </div>
     </div>
 
-    <!-- State-wise Partners (Hidden by default) -->
-    <div id="partnersSection" class="hidden mb-8">
+    <!-- State-wise Admins (Hidden by default) -->
+    <div id="adminsSection" class="hidden mb-8">
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                <h2 class="text-lg font-medium text-gray-900">Partners by State</h2>
-                <button onclick="toggleStatsSection('partners')" class="text-gray-400 hover:text-gray-600">
+                <h2 class="text-lg font-medium text-gray-900">Admins by State</h2>
+                <button onclick="toggleStatsSection('admins')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
-            <div class="p-6" id="partnersStatesContainer">
+            <div class="p-6" id="adminsStatesContainer">
                 <p class="text-gray-500">Loading...</p>
             </div>
         </div>
@@ -283,7 +296,7 @@
 
 <script>
 // All section types for accordion behavior
-const allSectionTypes = ['stateUsers', 'active', 'partners', 'applications'];
+const allSectionTypes = ['stateUsers', 'active', 'admins', 'applications'];
 
 function closeAllSections(exceptType = null) {
     allSectionTypes.forEach(type => {
@@ -355,17 +368,17 @@ function loadStateStats(type, container) {
                 let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
                 data.states.forEach(state => {
                     const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
-                                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                                   type === 'admins' ? 'bg-purple-100 text-purple-800' : 
                                    'bg-yellow-100 text-yellow-800';
                     
-                    // Partners don't have districts, so make them non-clickable for districts
-                    if (type === 'partners') {
+                    // Admins don't have districts, so make them non-clickable for districts
+                    if (type === 'admins') {
                         html += `
-                            <a href="/admin/users?role=partner&state_id=${state.id}" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition block">
+                            <a href="/admin/users?role=admin&state_id=${state.id}" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition block">
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <p class="text-sm font-medium text-gray-900">${state.name}</p>
-                                        <p class="text-xs text-gray-500">Click to view partners</p>
+                                        <p class="text-xs text-gray-500">Click to view admins</p>
                                     </div>
                                     <span class="px-3 py-1 text-lg font-bold ${bgColor} rounded-full">${state.count}</span>
                                 </div>
@@ -448,7 +461,7 @@ function renderTypeDistrictList(type, stateId, districts) {
     const cacheKey = type + '-' + stateId;
     
     const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
-                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                   type === 'admins' ? 'bg-purple-100 text-purple-800' : 
                    'bg-yellow-100 text-yellow-800';
     const zeroBgColor = 'bg-gray-100 text-gray-600';
     
@@ -496,7 +509,7 @@ function filterTypeDistricts(cacheKey, query) {
     }
     
     const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
-                   type === 'partners' ? 'bg-purple-100 text-purple-800' : 
+                   type === 'admins' ? 'bg-purple-100 text-purple-800' : 
                    'bg-yellow-100 text-yellow-800';
     const zeroBgColor = 'bg-gray-100 text-gray-600';
     

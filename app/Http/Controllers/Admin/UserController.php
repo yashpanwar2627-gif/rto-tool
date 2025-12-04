@@ -17,9 +17,12 @@ class UserController extends Controller
     /**
      * Display a listing of users.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
         $query = User::query();
+
+        // Exclude only super_admin users from the list
+        $query->where('role', '!=', User::ROLE_SUPER_ADMIN);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -46,6 +49,19 @@ class UserController extends Controller
         }
 
         $users = $query->with(['state', 'district.state'])->latest()->paginate(15);
+
+        // Return JSON for AJAX requests
+        if ($request->ajax() || $request->wantsJson() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+            $paginationHtml = '';
+            if ($users->hasPages()) {
+                $paginationHtml = $users->withQueryString()->links()->toHtml();
+            }
+            return response()->json([
+                'html' => view('admin.users._table_rows', compact('users'))->render(),
+                'pagination' => $paginationHtml,
+            ]);
+        }
+
         $roles = User::getAllRoles();
         $statuses = User::getAllStatuses();
         $states = State::where('is_active', true)->orderBy('name')->get();
@@ -61,11 +77,11 @@ class UserController extends Controller
     {
         $roles = User::getAllRoles();
         $statuses = User::getAllStatuses();
-        $partners = User::where('role', User::ROLE_PARTNER)->get();
+        $admins = User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])->get();
         $states = State::where('is_active', true)->orderBy('name')->get();
         $districts = District::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.users.create', compact('roles', 'statuses', 'partners', 'states', 'districts'));
+        return view('admin.users.create', compact('roles', 'statuses', 'admins', 'states', 'districts'));
     }
 
     /**
@@ -86,14 +102,23 @@ class UserController extends Controller
             'district_id' => ['nullable', 'exists:districts,id'],
         ]);
 
+        // Partner cannot create super_admin users
+        if (!auth()->user()->isSuperAdmin() && $validated['role'] === User::ROLE_SUPER_ADMIN) {
+            return back()->with('error', 'You do not have permission to create Super Admin users.');
+        }
+
         $validated['password'] = Hash::make($validated['password']);
         $validated['email_verified_at'] = now();
 
-        // Partner gets state, Admin gets district
-        if ($validated['role'] !== User::ROLE_PARTNER) {
+        // State Admin gets state only
+        if ($validated['role'] === User::ROLE_ADMIN_STATE) {
+            $validated['district_id'] = null;
+        } elseif ($validated['role'] === User::ROLE_ADMIN_DISTRICT) {
+            // District Admin gets district only
             $validated['state_id'] = null;
-        }
-        if ($validated['role'] !== User::ROLE_ADMIN) {
+        } else {
+            // Other roles don't get state or district
+            $validated['state_id'] = null;
             $validated['district_id'] = null;
         }
 
@@ -108,7 +133,7 @@ class UserController extends Controller
      */
     public function show(User $user): View
     {
-        $user->load(['partner', 'teamMembers', 'applications', 'state', 'district.state']);
+        $user->load(['admin', 'teamMembers', 'applications', 'state', 'district.state']);
         return view('admin.users.show', compact('user'));
     }
 
@@ -119,11 +144,11 @@ class UserController extends Controller
     {
         $roles = User::getAllRoles();
         $statuses = User::getAllStatuses();
-        $partners = User::where('role', User::ROLE_PARTNER)->where('id', '!=', $user->id)->get();
+        $admins = User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])->where('id', '!=', $user->id)->get();
         $states = State::where('is_active', true)->orderBy('name')->get();
         $districts = District::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.users.edit', compact('user', 'roles', 'statuses', 'partners', 'states', 'districts'));
+        return view('admin.users.edit', compact('user', 'roles', 'statuses', 'admins', 'states', 'districts'));
     }
 
     /**
@@ -144,17 +169,31 @@ class UserController extends Controller
             'district_id' => ['nullable', 'exists:districts,id'],
         ]);
 
+        // Partner cannot change user role to super_admin
+        if (!auth()->user()->isSuperAdmin() && $validated['role'] === User::ROLE_SUPER_ADMIN) {
+            return back()->with('error', 'You do not have permission to assign Super Admin role.');
+        }
+
+        // Partner cannot edit super_admin users
+        if (!auth()->user()->isSuperAdmin() && $user->isSuperAdmin()) {
+            return back()->with('error', 'You do not have permission to edit Super Admin users.');
+        }
+
         if (!empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
         }
 
-        // Partner gets state, Admin gets district
-        if ($validated['role'] !== User::ROLE_PARTNER) {
+        // State Admin gets state only
+        if ($validated['role'] === User::ROLE_ADMIN_STATE) {
+            $validated['district_id'] = null;
+        } elseif ($validated['role'] === User::ROLE_ADMIN_DISTRICT) {
+            // District Admin gets district only
             $validated['state_id'] = null;
-        }
-        if ($validated['role'] !== User::ROLE_ADMIN) {
+        } else {
+            // Other roles don't get state or district
+            $validated['state_id'] = null;
             $validated['district_id'] = null;
         }
 
@@ -171,6 +210,11 @@ class UserController extends Controller
     {
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        // Partner cannot delete super_admin users
+        if (auth()->user()->isPartner() && $user->isSuperAdmin()) {
+            return back()->with('error', 'You do not have permission to delete Super Admin users.');
         }
 
         $user->delete();

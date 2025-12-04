@@ -74,10 +74,10 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Super Admin Routes
+    | Super Admin & Partner Routes
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['role:' . User::ROLE_SUPER_ADMIN])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['role:' . User::ROLE_SUPER_ADMIN . ',' . User::ROLE_PARTNER])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/api/district-users', [AdminDashboardController::class, 'getDistrictUsers'])->name('api.district-users');
         Route::get('/api/state-stats', [AdminDashboardController::class, 'getStateStats'])->name('api.state-stats');
@@ -97,20 +97,33 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Partner Routes
+    | State Admin Routes
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['role:' . User::ROLE_PARTNER])->prefix('partner')->name('partner.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'partnerDashboard'])->name('dashboard');
+    Route::middleware(['role:' . User::ROLE_ADMIN_STATE])->prefix('state-admin')->name('state-admin.')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\StateAdmin\StateAdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/api/district-stats', [\App\Http\Controllers\StateAdmin\StateAdminDashboardController::class, 'getDistrictStats'])->name('api.district-stats');
+        
+        // User Management for State Admin
+        Route::resource('users', \App\Http\Controllers\StateAdmin\UserController::class);
+        
+        // Application Management
+        Route::get('/applications', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{application}', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'show'])->name('applications.show');
+        Route::get('/applications/{application}/edit', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'edit'])->name('applications.edit');
+        Route::put('/applications/{application}', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'update'])->name('applications.update');
+        Route::post('/applications/{application}/reserve', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'reserve'])->name('applications.reserve');
+        Route::post('/applications/{application}/confirm', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'confirm'])->name('applications.confirm');
+        Route::delete('/applications/{application}', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'destroy'])->name('applications.destroy');
     });
 
     /*
     |--------------------------------------------------------------------------
-    | Project Admin Routes
+    | District Admin Routes
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['role:' . User::ROLE_ADMIN])->prefix('project')->name('project.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'projectDashboard'])->name('dashboard');
+    Route::middleware(['role:' . User::ROLE_ADMIN_DISTRICT])->prefix('district-admin')->name('district-admin.')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\DistrictAdmin\DistrictAdminDashboardController::class, 'index'])->name('dashboard');
     });
 
     /*
