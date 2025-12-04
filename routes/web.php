@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Accessories;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Customer\ApplicationController;
 use App\Http\Controllers\Customer\CustomerDashboardController;
 use App\Http\Controllers\Customer\DocumentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Section;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -124,6 +126,18 @@ Route::middleware('auth')->group(function () {
     */
     Route::middleware(['role:' . User::ROLE_ADMIN_DISTRICT])->prefix('district-admin')->name('district-admin.')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\DistrictAdmin\DistrictAdminDashboardController::class, 'index'])->name('dashboard');
+        
+        // User Management for District Admin
+        Route::resource('users', \App\Http\Controllers\DistrictAdmin\UserController::class);
+        
+        // Application Management for District Admin
+        Route::get('/applications', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{application}', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'show'])->name('applications.show');
+        Route::get('/applications/{application}/edit', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'edit'])->name('applications.edit');
+        Route::put('/applications/{application}', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'update'])->name('applications.update');
+        Route::post('/applications/{application}/reserve', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'reserve'])->name('applications.reserve');
+        Route::post('/applications/{application}/confirm', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'confirm'])->name('applications.confirm');
+        Route::delete('/applications/{application}', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'destroy'])->name('applications.destroy');
     });
 
     /*
@@ -159,7 +173,43 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::middleware(['role:' . User::ROLE_ACCESSORIES_MANAGER])->prefix('accessories')->name('accessories.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'accessoriesDashboard'])->name('dashboard');
+        Route::get('/dashboard', [Accessories\AccessoriesDashboardController::class, 'index'])->name('dashboard');
+        
+        // Applications
+        Route::get('/applications', [Accessories\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{application}', [Accessories\ApplicationController::class, 'show'])->name('applications.show');
+        Route::post('/applications/{application}/assign', [Accessories\ApplicationController::class, 'assign'])->name('applications.assign');
+        Route::post('/applications/{application}/unassign', [Accessories\ApplicationController::class, 'unassign'])->name('applications.unassign');
+
+        // Section Users Management
+        Route::get('/section-users', [Accessories\SectionUserController::class, 'index'])->name('section-users.index');
+        Route::get('/section-users/create', [Accessories\SectionUserController::class, 'create'])->name('section-users.create');
+        Route::post('/section-users', [Accessories\SectionUserController::class, 'store'])->name('section-users.store');
+        Route::get('/section-users/{sectionUser}', [Accessories\SectionUserController::class, 'show'])->name('section-users.show');
+        Route::get('/section-users/{sectionUser}/edit', [Accessories\SectionUserController::class, 'edit'])->name('section-users.edit');
+        Route::put('/section-users/{sectionUser}', [Accessories\SectionUserController::class, 'update'])->name('section-users.update');
+        Route::delete('/section-users/{sectionUser}', [Accessories\SectionUserController::class, 'destroy'])->name('section-users.destroy');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Accessory Section Routes (Fitness, GPS, Speed Cam, etc.)
+    |--------------------------------------------------------------------------
+    */
+    $sectionRoles = implode(',', [
+        User::ROLE_SECTION_FITNESS,
+        User::ROLE_SECTION_GPS,
+        User::ROLE_SECTION_SPEED_CAM,
+        User::ROLE_SECTION_REFLECTIVE_TAPE,
+        User::ROLE_SECTION_FIRE_CYLINDER,
+        User::ROLE_SECTION_FIRST_AID,
+    ]);
+    Route::middleware(['role:' . $sectionRoles])->prefix('section')->name('section.')->group(function () {
+        Route::get('/dashboard', [Section\SectionDashboardController::class, 'index'])->name('dashboard');
+        
+        // Applications
+        Route::get('/applications', [Section\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{application}', [Section\ApplicationController::class, 'show'])->name('applications.show');
     });
 
     /*

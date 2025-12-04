@@ -21,8 +21,13 @@ class UserController extends Controller
     {
         $query = User::query();
 
-        // Exclude only super_admin users from the list
+        // Exclude super_admin users from the list
         $query->where('role', '!=', User::ROLE_SUPER_ADMIN);
+        
+        // If logged in user is Partner, also exclude partner users from the list
+        if (auth()->user()->isPartner()) {
+            $query->where('role', '!=', User::ROLE_PARTNER);
+        }
 
         if ($request->filled('search')) {
             $search = $request->search;

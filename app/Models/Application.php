@@ -22,6 +22,7 @@ class Application extends Model
 
     protected $fillable = [
         'customer_id',
+        'assigned_to',
         'reference_number',
         'status',
         'submitted_at',
@@ -39,6 +40,14 @@ class Application extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
+    }
+
+    /**
+     * Get the processor assigned to the application.
+     */
+    public function assignedProcessor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     /**
@@ -63,6 +72,19 @@ class Application extends Model
     public function statusHistory(): HasMany
     {
         return $this->hasMany(ApplicationStatusHistory::class)->orderBy('created_at', 'asc');
+    }
+
+    /**
+     * Add a status history entry.
+     */
+    public function addStatusHistory(string $toStatus, ?string $notes = null): void
+    {
+        $this->statusHistory()->create([
+            'from_status' => $this->status,
+            'to_status' => $toStatus,
+            'notes' => $notes,
+            'changed_by' => auth()->id(),
+        ]);
     }
 
     /**

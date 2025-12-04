@@ -28,15 +28,14 @@ class StateAdminDashboardController extends Controller
 
         $districtIds = $districts->pluck('id');
 
+        // Exclude state admin from counts (only count users in districts)
         $stats = [
-            'total_users' => User::where('state_id', $stateId)
-                ->orWhereIn('district_id', $districtIds)
+            'total_users' => User::where('role', '!=', User::ROLE_ADMIN_STATE)
+                ->whereIn('district_id', $districtIds)
                 ->count(),
             'active_users' => User::where('status', User::STATUS_ACTIVE)
-                ->where(function ($q) use ($stateId, $districtIds) {
-                    $q->where('state_id', $stateId)
-                      ->orWhereIn('district_id', $districtIds);
-                })
+                ->where('role', '!=', User::ROLE_ADMIN_STATE)
+                ->whereIn('district_id', $districtIds)
                 ->count(),
             'district_admins' => User::where('role', User::ROLE_ADMIN_DISTRICT)
                 ->whereIn('district_id', $districtIds)
@@ -44,41 +43,52 @@ class StateAdminDashboardController extends Controller
             'processors' => User::where('role', User::ROLE_DOCUMENT_PROCESSOR)
                 ->whereIn('district_id', $districtIds)
                 ->count(),
-            'applications' => Application::whereHas('customer', function ($q) use ($stateId, $districtIds) {
-                $q->where('state_id', $stateId)
-                  ->orWhereIn('district_id', $districtIds);
+            'applications' => Application::whereHas('vehicleDetail', function ($q) use ($user) {
+                $q->where('state', $user->state ? $user->state->name : null);
             })->count(),
             'pending_applications' => Application::where('status', 'pending')
-                ->whereHas('customer', function ($q) use ($stateId, $districtIds) {
-                    $q->where('state_id', $stateId)
-                      ->orWhereIn('district_id', $districtIds);
+                ->whereHas('vehicleDetail', function ($q) use ($user) {
+                    $q->where('state', $user->state ? $user->state->name : null);
                 })->count(),
         ];
 
-        // Users by district
-        $usersByDistrict = $districts->map(function ($district) {
+        // District-wise stats for expandable sections (excluding state admin)
+        $districtStats = $districts->map(function ($district) use ($user) {
+            $stateName = $user->state ? $user->state->name : null;
             return [
                 'id' => $district->id,
                 'name' => $district->name,
-                'users_count' => User::where('district_id', $district->id)->count(),
+                'users_count' => User::where('district_id', $district->id)
+                    ->where('role', '!=', User::ROLE_ADMIN_STATE)
+                    ->count(),
                 'active_count' => User::where('district_id', $district->id)
                     ->where('status', User::STATUS_ACTIVE)
+                    ->where('role', '!=', User::ROLE_ADMIN_STATE)
                     ->count(),
+                'admin_count' => User::where('district_id', $district->id)
+                    ->where('role', User::ROLE_ADMIN_DISTRICT)
+                    ->count(),
+                'applications_count' => Application::whereHas('vehicleDetail', function ($q) use ($district) {
+                    $q->where('city', $district->name);
+                })->count(),
             ];
         });
 
-        // Recent users in state
-        $recentUsers = User::where('state_id', $stateId)
-            ->orWhereIn('district_id', $districtIds)
+        // Users by district (for backward compatibility)
+        $usersByDistrict = $districtStats;
+
+        // Recent users in state (excluding state admin)
+        $recentUsers = User::where('role', '!=', User::ROLE_ADMIN_STATE)
+            ->whereIn('district_id', $districtIds)
             ->latest()
             ->take(5)
             ->get();
 
-        // Recent applications
+        // Recent applications (by vehicle's state)
+        $stateName = $user->state ? $user->state->name : null;
         $recentApplications = Application::with('customer')
-            ->whereHas('customer', function ($q) use ($stateId, $districtIds) {
-                $q->where('state_id', $stateId)
-                  ->orWhereIn('district_id', $districtIds);
+            ->whereHas('vehicleDetail', function ($q) use ($stateName) {
+                $q->where('state', $stateName);
             })
             ->latest()
             ->take(5)
@@ -87,7 +97,7 @@ class StateAdminDashboardController extends Controller
         $state = $user->state;
 
         return view('state-admin.dashboard', compact(
-            'stats', 'usersByDistrict', 'recentUsers', 'recentApplications', 'state', 'districts'
+            'stats', 'usersByDistrict', 'districtStats', 'recentUsers', 'recentApplications', 'state', 'districts'
         ));
     }
 

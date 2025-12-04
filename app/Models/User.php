@@ -24,6 +24,13 @@ class User extends Authenticatable implements MustVerifyEmail
     public const ROLE_DOCUMENT_PROCESSOR = 'document_processor';
     public const ROLE_BILLING_MANAGER = 'billing_manager';
     public const ROLE_ACCESSORIES_MANAGER = 'accessories_manager';
+    // Accessory Section Roles (under Accessories Manager)
+    public const ROLE_SECTION_FITNESS = 'section_fitness';
+    public const ROLE_SECTION_GPS = 'section_gps';
+    public const ROLE_SECTION_SPEED_CAM = 'section_speed_cam';
+    public const ROLE_SECTION_REFLECTIVE_TAPE = 'section_reflective_tape';
+    public const ROLE_SECTION_FIRE_CYLINDER = 'section_fire_cylinder';
+    public const ROLE_SECTION_FIRST_AID = 'section_first_aid';
     public const ROLE_CUSTOMER = 'customer';
 
     /**
@@ -252,9 +259,38 @@ class User extends Authenticatable implements MustVerifyEmail
             self::ROLE_DOCUMENT_PROCESSOR => 'processor.dashboard',
             self::ROLE_BILLING_MANAGER => 'billing.dashboard',
             self::ROLE_ACCESSORIES_MANAGER => 'accessories.dashboard',
+            self::ROLE_SECTION_FITNESS,
+            self::ROLE_SECTION_GPS,
+            self::ROLE_SECTION_SPEED_CAM,
+            self::ROLE_SECTION_REFLECTIVE_TAPE,
+            self::ROLE_SECTION_FIRE_CYLINDER,
+            self::ROLE_SECTION_FIRST_AID => 'section.dashboard',
             self::ROLE_CUSTOMER => 'customer.dashboard',
             default => 'dashboard',
         };
+    }
+
+    /**
+     * Check if user is an accessory section role.
+     */
+    public function isAccessorySection(): bool
+    {
+        return in_array($this->role, self::getAccessorySectionRoles());
+    }
+
+    /**
+     * Get all accessory section roles.
+     */
+    public static function getAccessorySectionRoles(): array
+    {
+        return [
+            self::ROLE_SECTION_FITNESS,
+            self::ROLE_SECTION_GPS,
+            self::ROLE_SECTION_SPEED_CAM,
+            self::ROLE_SECTION_REFLECTIVE_TAPE,
+            self::ROLE_SECTION_FIRE_CYLINDER,
+            self::ROLE_SECTION_FIRST_AID,
+        ];
     }
 
     /**
@@ -270,6 +306,12 @@ class User extends Authenticatable implements MustVerifyEmail
             self::ROLE_DOCUMENT_PROCESSOR,
             self::ROLE_BILLING_MANAGER,
             self::ROLE_ACCESSORIES_MANAGER,
+            self::ROLE_SECTION_FITNESS,
+            self::ROLE_SECTION_GPS,
+            self::ROLE_SECTION_SPEED_CAM,
+            self::ROLE_SECTION_REFLECTIVE_TAPE,
+            self::ROLE_SECTION_FIRE_CYLINDER,
+            self::ROLE_SECTION_FIRST_AID,
             self::ROLE_CUSTOMER,
         ];
     }

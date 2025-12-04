@@ -18,11 +18,17 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
-        // Exclude only super_admin from all counts
+        // Determine which roles to exclude based on logged in user
+        $excludedRoles = [User::ROLE_SUPER_ADMIN];
+        if (auth()->user()->isPartner()) {
+            $excludedRoles[] = User::ROLE_PARTNER;
+        }
+
+        // Exclude roles from all counts
         $stats = [
-            'total_users' => User::where('role', '!=', User::ROLE_SUPER_ADMIN)->count(),
+            'total_users' => User::whereNotIn('role', $excludedRoles)->count(),
             'active_users' => User::where('status', User::STATUS_ACTIVE)
-                ->where('role', '!=', User::ROLE_SUPER_ADMIN)
+                ->whereNotIn('role', $excludedRoles)
                 ->count(),
             'admins' => User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])->count(),
             'customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
@@ -30,19 +36,19 @@ class AdminDashboardController extends Controller
             'pending_applications' => Application::where('status', 'pending')->count(),
         ];
 
-        $usersByRole = User::where('role', '!=', User::ROLE_SUPER_ADMIN)
+        $usersByRole = User::whereNotIn('role', $excludedRoles)
             ->selectRaw('role, count(*) as count')
             ->groupBy('role')
             ->pluck('count', 'role')
             ->toArray();
 
-        // Users by State - count users by district's state (excluding only super_admin)
+        // Users by State - count users by district's state
         $usersByState = State::where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->map(function ($state) {
+            ->map(function ($state) use ($excludedRoles) {
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
-                $state->users_count = User::where('role', '!=', User::ROLE_SUPER_ADMIN)
+                $state->users_count = User::whereNotIn('role', $excludedRoles)
                     ->where(function ($q) use ($state, $districtIds) {
                         $q->where('state_id', $state->id)
                           ->orWhereIn('district_id', $districtIds);
@@ -51,7 +57,7 @@ class AdminDashboardController extends Controller
                 return $state;
             });
 
-        $recentUsers = User::where('role', '!=', User::ROLE_SUPER_ADMIN)->latest()->take(5)->get();
+        $recentUsers = User::whereNotIn('role', $excludedRoles)->latest()->take(5)->get();
         $recentApplications = Application::with('customer')->latest()->take(5)->get();
 
         return view('admin.dashboard', compact('stats', 'usersByRole', 'usersByState', 'recentUsers', 'recentApplications'));
@@ -91,6 +97,12 @@ class AdminDashboardController extends Controller
     {
         $type = $request->type; // active, admins, applications
         
+        // Determine which roles to exclude based on logged in user
+        $excludedRoles = [User::ROLE_SUPER_ADMIN];
+        if (auth()->user()->isPartner()) {
+            $excludedRoles[] = User::ROLE_PARTNER;
+        }
+        
         $states = State::where('is_active', true)->orderBy('name')->get();
         $result = [];
 
@@ -98,10 +110,10 @@ class AdminDashboardController extends Controller
             $count = 0;
             
             if ($type === 'active') {
-                // Count active users by state_id or district's state (excluding only super_admin)
+                // Count active users by state_id or district's state
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
                 $count = User::where('status', User::STATUS_ACTIVE)
-                    ->where('role', '!=', User::ROLE_SUPER_ADMIN)
+                    ->whereNotIn('role', $excludedRoles)
                     ->where(function ($q) use ($state, $districtIds) {
                         $q->where('state_id', $state->id)
                           ->orWhereIn('district_id', $districtIds);

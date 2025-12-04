@@ -46,6 +46,43 @@
             'border' => 'border-orange-200',
             'dot' => 'bg-orange-500',
         ],
+        // Accessory Section Roles
+        'section_fitness' => [
+            'bg' => 'bg-teal-100',
+            'text' => 'text-teal-800',
+            'border' => 'border-teal-200',
+            'dot' => 'bg-teal-500',
+        ],
+        'section_gps' => [
+            'bg' => 'bg-cyan-100',
+            'text' => 'text-cyan-800',
+            'border' => 'border-cyan-200',
+            'dot' => 'bg-cyan-500',
+        ],
+        'section_speed_cam' => [
+            'bg' => 'bg-sky-100',
+            'text' => 'text-sky-800',
+            'border' => 'border-sky-200',
+            'dot' => 'bg-sky-500',
+        ],
+        'section_reflective_tape' => [
+            'bg' => 'bg-amber-100',
+            'text' => 'text-amber-800',
+            'border' => 'border-amber-200',
+            'dot' => 'bg-amber-500',
+        ],
+        'section_fire_cylinder' => [
+            'bg' => 'bg-rose-100',
+            'text' => 'text-rose-800',
+            'border' => 'border-rose-200',
+            'dot' => 'bg-rose-500',
+        ],
+        'section_first_aid' => [
+            'bg' => 'bg-emerald-100',
+            'text' => 'text-emerald-800',
+            'border' => 'border-emerald-200',
+            'dot' => 'bg-emerald-500',
+        ],
         'customer' => [
             'bg' => 'bg-gray-100',
             'text' => 'text-gray-800',
@@ -62,6 +99,12 @@
         'document_processor' => 'Document Processor',
         'billing_manager' => 'Billing Manager',
         'accessories_manager' => 'Accessories Manager',
+        'section_fitness' => 'Fitness Section',
+        'section_gps' => 'GPS Section',
+        'section_speed_cam' => 'Speed Cam Section',
+        'section_reflective_tape' => 'Reflective Tape Section',
+        'section_fire_cylinder' => 'Fire Cylinder Section',
+        'section_first_aid' => 'First Aid Section',
         'customer' => 'Customer',
     ];
 

@@ -53,6 +53,17 @@
                         <a href="{{ route('state-admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Users</a>
                         <a href="{{ route('state-admin.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
                         @endif
+                        @if(auth()->user()->isAdminDistrict())
+                        <a href="{{ route('district-admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Users</a>
+                        <a href="{{ route('district-admin.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        @endif
+                        @if(auth()->user()->role === 'accessories_manager')
+                        <a href="{{ route('accessories.section-users.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Section Users</a>
+                        <a href="{{ route('accessories.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        @endif
+                        @if(auth()->user()->isAccessorySection())
+                        <a href="{{ route('section.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        @endif
                         @if(auth()->user()->role === 'document_processor')
                         <a href="{{ route('processor.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
                         @endif
