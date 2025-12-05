@@ -18,9 +18,12 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
-        // Always exclude super_admin and partner roles from user counts
-        // Only show users below partner role (admin_state and below)
-        $excludedRoles = [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
+        // Super Admin sees all users except super_admin
+        // Partner sees all users except super_admin and partner
+        $isSuperAdmin = auth()->user()->isSuperAdmin();
+        $excludedRoles = $isSuperAdmin 
+            ? [User::ROLE_SUPER_ADMIN] 
+            : [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
 
         // Exclude roles from all counts
         $stats = [
@@ -28,6 +31,7 @@ class AdminDashboardController extends Controller
             'active_users' => User::where('status', User::STATUS_ACTIVE)
                 ->whereNotIn('role', $excludedRoles)
                 ->count(),
+            'partners' => User::where('role', User::ROLE_PARTNER)->count(),
             'admins' => User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])->count(),
             'customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
             'total_applications' => Application::count(),
@@ -40,17 +44,14 @@ class AdminDashboardController extends Controller
             ->pluck('count', 'role')
             ->toArray();
 
-        // Users by State - count users by district's state (excluding super_admin and partner)
+        // Users by State - count users by district_id only
         $usersByState = State::where('is_active', true)
             ->orderBy('name')
             ->get()
             ->map(function ($state) use ($excludedRoles) {
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
                 $state->users_count = User::whereNotIn('role', $excludedRoles)
-                    ->where(function ($q) use ($state, $districtIds) {
-                        $q->where('state_id', $state->id)
-                          ->orWhereIn('district_id', $districtIds);
-                    })
+                    ->whereIn('district_id', $districtIds)
                     ->count();
                 return $state;
             });
@@ -69,8 +70,11 @@ class AdminDashboardController extends Controller
         $stateId = $request->state_id;
         $type = $request->type ?? 'all'; // all, active, admins
         
-        // Always exclude super_admin and partner roles
-        $excludedRoles = [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
+        // Super Admin sees partner, Partner doesn't
+        $isSuperAdmin = auth()->user()->isSuperAdmin();
+        $excludedRoles = $isSuperAdmin 
+            ? [User::ROLE_SUPER_ADMIN] 
+            : [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
         
         $query = District::where('state_id', $stateId)
             ->where('is_active', true)
@@ -80,6 +84,10 @@ class AdminDashboardController extends Controller
             $districts = $query->withCount(['users' => function ($q) use ($excludedRoles) {
                 $q->where('status', User::STATUS_ACTIVE)
                   ->whereNotIn('role', $excludedRoles);
+            }])->get(['id', 'name']);
+        } elseif ($type === 'partners') {
+            $districts = $query->withCount(['users' => function ($q) {
+                $q->where('role', User::ROLE_PARTNER);
             }])->get(['id', 'name']);
         } elseif ($type === 'admins') {
             $districts = $query->withCount(['users' => function ($q) {
@@ -101,8 +109,11 @@ class AdminDashboardController extends Controller
     {
         $type = $request->type; // active, admins, applications
         
-        // Always exclude super_admin and partner roles
-        $excludedRoles = [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
+        // Super Admin sees partner, Partner doesn't
+        $isSuperAdmin = auth()->user()->isSuperAdmin();
+        $excludedRoles = $isSuperAdmin 
+            ? [User::ROLE_SUPER_ADMIN] 
+            : [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
         
         $states = State::where('is_active', true)->orderBy('name')->get();
         $result = [];
@@ -111,22 +122,21 @@ class AdminDashboardController extends Controller
             $count = 0;
             
             if ($type === 'active') {
-                // Count active users by state_id or district's state
+                // Count active users by district_id only
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
                 $count = User::where('status', User::STATUS_ACTIVE)
                     ->whereNotIn('role', $excludedRoles)
-                    ->where(function ($q) use ($state, $districtIds) {
-                        $q->where('state_id', $state->id)
-                          ->orWhereIn('district_id', $districtIds);
-                    })
+                    ->whereIn('district_id', $districtIds)
+                    ->count();
+            } elseif ($type === 'partners') {
+                $districtIds = District::where('state_id', $state->id)->pluck('id');
+                $count = User::where('role', User::ROLE_PARTNER)
+                    ->whereIn('district_id', $districtIds)
                     ->count();
             } elseif ($type === 'admins') {
                 $districtIds = District::where('state_id', $state->id)->pluck('id');
                 $count = User::whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT])
-                    ->where(function ($q) use ($state, $districtIds) {
-                        $q->where('state_id', $state->id)
-                          ->orWhereIn('district_id', $districtIds);
-                    })
+                    ->whereIn('district_id', $districtIds)
                     ->count();
             } elseif ($type === 'applications') {
                 $count = Application::whereHas('vehicleDetail', function ($q) use ($state) {
@@ -151,8 +161,11 @@ class AdminDashboardController extends Controller
     {
         $districtId = $request->district_id;
         
-        // Always exclude super_admin and partner roles
-        $excludedRoles = [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
+        // Super Admin sees partner, Partner doesn't
+        $isSuperAdmin = auth()->user()->isSuperAdmin();
+        $excludedRoles = $isSuperAdmin 
+            ? [User::ROLE_SUPER_ADMIN] 
+            : [User::ROLE_SUPER_ADMIN, User::ROLE_PARTNER];
         
         $users = User::where('district_id', $districtId)
             ->whereNotIn('role', $excludedRoles)

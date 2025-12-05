@@ -19,14 +19,17 @@ class DistrictAdminDashboardController extends Controller
         $district = $user->district;
         $districtName = $district ? $district->name : null;
 
-        // Count users in this district (excluding district admin itself)
+        // Roles to exclude from district admin view
+        $excludedRoles = [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT];
+        
+        // Count users in this district (excluding admin roles)
         $stats = [
             'total_users' => User::where('district_id', $districtId)
-                ->where('role', '!=', User::ROLE_ADMIN_DISTRICT)
+                ->whereNotIn('role', $excludedRoles)
                 ->count(),
             'active_users' => User::where('district_id', $districtId)
                 ->where('status', User::STATUS_ACTIVE)
-                ->where('role', '!=', User::ROLE_ADMIN_DISTRICT)
+                ->whereNotIn('role', $excludedRoles)
                 ->count(),
             'processors' => User::where('district_id', $districtId)
                 ->where('role', User::ROLE_DOCUMENT_PROCESSOR)
@@ -48,18 +51,18 @@ class DistrictAdminDashboardController extends Controller
                 })->count(),
         ];
 
-        // Users by role in this district (excluding district admin)
+        // Users by role in this district (excluding admin roles)
         $usersByRole = User::where('district_id', $districtId)
-            ->where('role', '!=', User::ROLE_ADMIN_DISTRICT)
+            ->whereNotIn('role', $excludedRoles)
             ->selectRaw('role, count(*) as count')
             ->groupBy('role')
             ->pluck('count', 'role')
             ->toArray();
 
-        // Active users by role in this district (excluding district admin)
+        // Active users by role in this district (excluding admin roles)
         $activeUsersByRole = User::where('district_id', $districtId)
             ->where('status', User::STATUS_ACTIVE)
-            ->where('role', '!=', User::ROLE_ADMIN_DISTRICT)
+            ->whereNotIn('role', $excludedRoles)
             ->selectRaw('role, count(*) as count')
             ->groupBy('role')
             ->pluck('count', 'role')
@@ -71,9 +74,9 @@ class DistrictAdminDashboardController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Recent users in district (excluding district admin)
+        // Recent users in district (excluding admin roles)
         $recentUsers = User::where('district_id', $districtId)
-            ->where('role', '!=', User::ROLE_ADMIN_DISTRICT)
+            ->whereNotIn('role', $excludedRoles)
             ->latest()
             ->take(5)
             ->get();

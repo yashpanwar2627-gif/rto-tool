@@ -25,6 +25,42 @@
     </div>
     @endif
 
+    <!-- Application Progress -->
+    <div class="bg-white rounded-lg shadow mb-6">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Application Progress</h2>
+        </div>
+        <div class="p-6">
+            @php
+                $statuses = ['draft', 'submitted', 'under_review', 'verified', 'completed'];
+                $currentIndex = array_search($application->status, $statuses);
+                if ($currentIndex === false) $currentIndex = -1;
+            @endphp
+            <div class="flex items-center justify-between">
+                @foreach($statuses as $index => $status)
+                <div class="flex flex-col items-center flex-1">
+                    <div class="flex items-center w-full">
+                        @if($index > 0)
+                        <div class="flex-1 h-1 {{ $index <= $currentIndex ? 'bg-green-500' : 'bg-gray-200' }}"></div>
+                        @endif
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center {{ $index <= $currentIndex ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-500' }}">
+                            @if($index < $currentIndex)
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                            @else
+                            {{ $index + 1 }}
+                            @endif
+                        </div>
+                        @if($index < count($statuses) - 1)
+                        <div class="flex-1 h-1 {{ $index < $currentIndex ? 'bg-green-500' : 'bg-gray-200' }}"></div>
+                        @endif
+                    </div>
+                    <span class="text-xs mt-2 text-center {{ $index <= $currentIndex ? 'text-green-600 font-medium' : 'text-gray-500' }}">{{ ucwords(str_replace('_', ' ', $status)) }}</span>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">

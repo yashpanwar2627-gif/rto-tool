@@ -41,6 +41,11 @@ class UserController extends Controller
             $query->where('role', $request->role);
         }
 
+        // Filter by admin roles (admin_state and admin_district)
+        if ($request->filled('admin_roles')) {
+            $query->whereIn('role', [User::ROLE_ADMIN_STATE, User::ROLE_ADMIN_DISTRICT]);
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }

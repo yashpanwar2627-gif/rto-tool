@@ -29,15 +29,22 @@ class UserController extends Controller
     {
         $user = auth()->user();
         $stateId = $user->state_id;
+        
+        // Get state_id from user's district if state_id is null
+        if (!$stateId && $user->district_id) {
+            $stateId = District::find($user->district_id)?->state_id;
+        }
+        
         $districtIds = District::where('state_id', $stateId)->pluck('id');
 
         // Only show users with roles that State Admin can manage
         $allowedRoles = $this->roleService->getAllowedRolesForCreator($user);
         
+        // Filter users by district_id OR state_id (to include users without district)
         $query = User::whereIn('role', $allowedRoles)
-            ->where(function ($q) use ($stateId, $districtIds) {
-                $q->where('state_id', $stateId)
-                  ->orWhereIn('district_id', $districtIds);
+            ->where(function ($q) use ($districtIds, $stateId) {
+                $q->whereIn('district_id', $districtIds)
+                  ->orWhere('state_id', $stateId);
             });
 
         if ($request->filled('search')) {
@@ -228,6 +235,12 @@ class UserController extends Controller
     {
         $currentUser = auth()->user();
         $stateId = $currentUser->state_id;
+        
+        // Get state_id from user's district if state_id is null
+        if (!$stateId && $currentUser->district_id) {
+            $stateId = District::find($currentUser->district_id)?->state_id;
+        }
+        
         $districtIds = District::where('state_id', $stateId)->pluck('id')->toArray();
         $allowedRoles = $this->roleService->getAllowedRolesForCreator($currentUser);
 
@@ -236,10 +249,9 @@ class UserController extends Controller
             abort(403, 'You do not have permission to manage this user.');
         }
 
-        // Check if user belongs to this state
-        $canAccess = $user->state_id === $stateId || in_array($user->district_id, $districtIds);
-
-        if (!$canAccess) {
+        // Check if user belongs to this state (by district_id OR state_id)
+        $belongsToState = in_array($user->district_id, $districtIds) || $user->state_id === $stateId;
+        if (!$belongsToState) {
             abort(403, 'You do not have permission to access this user.');
         }
     }

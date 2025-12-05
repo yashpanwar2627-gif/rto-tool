@@ -191,14 +191,17 @@ class ApplicationController extends Controller
             return back()->with('error', 'Invalid accessories manager selected.');
         }
 
+        $oldStatus = $application->status;
+        
         $application->update([
             'assigned_accessories_manager_id' => $accessoriesManager->id,
+            'status' => Application::STATUS_UNDER_REVIEW,
         ]);
 
         // Add status history
         $application->statusHistory()->create([
-            'from_status' => $application->status,
-            'to_status' => $application->status,
+            'from_status' => $oldStatus,
+            'to_status' => Application::STATUS_UNDER_REVIEW,
             'notes' => "Assigned to Accessories Manager: {$accessoriesManager->name}",
             'changed_by' => $user->id,
         ]);

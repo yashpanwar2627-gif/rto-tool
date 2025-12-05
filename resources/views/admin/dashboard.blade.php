@@ -62,6 +62,26 @@
             </div>
         </div>
 
+        @if(auth()->user()->isSuperAdmin())
+        <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('partners')">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-600">Partners</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $stats['partners'] }}</p>
+                </div>
+                <div class="ml-auto">
+                    <svg class="w-5 h-5 text-gray-400 transform transition" id="partnersArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        @else
         <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('admins')">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-purple-100 text-purple-600">
@@ -80,6 +100,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <div class="bg-white rounded-lg shadow p-6 cursor-pointer hover:shadow-lg transition" onclick="toggleStatsSection('applications')">
             <div class="flex items-center">
@@ -118,11 +139,28 @@
         </div>
     </div>
 
-    <!-- State-wise Admins (Hidden by default) -->
+    <!-- State-wise Partners/Admins (Hidden by default) -->
+    @if(auth()->user()->isSuperAdmin())
+    <div id="partnersSection" class="hidden mb-8">
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-medium text-gray-900">Partners by State</h2>
+                <button onclick="toggleStatsSection('partners')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6" id="partnersStatesContainer">
+                <p class="text-gray-500">Loading...</p>
+            </div>
+        </div>
+    </div>
+    @else
     <div id="adminsSection" class="hidden mb-8">
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                <h2 class="text-lg font-medium text-gray-900">Admins by State</h2>
+                <h2 class="text-lg font-medium text-gray-900">Admins by State & District</h2>
                 <button onclick="toggleStatsSection('admins')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -134,6 +172,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- State-wise Applications (Hidden by default) -->
     <div id="applicationsSection" class="hidden mb-8">
@@ -318,7 +357,7 @@
 
 <script>
 // All section types for accordion behavior
-const allSectionTypes = ['stateUsers', 'active', 'admins', 'applications'];
+const allSectionTypes = ['stateUsers', 'active', 'partners', 'admins', 'applications'];
 
 function closeAllSections(exceptType = null) {
     allSectionTypes.forEach(type => {
@@ -410,13 +449,12 @@ function renderStateDistrictList(stateId, districts) {
         const count = district.users_count || 0;
         const countClass = count > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500';
         html += `
-            <div class="bg-white rounded p-2 cursor-pointer hover:bg-blue-50" onclick="event.stopPropagation(); loadDistrictUsers(${district.id}, '${district.name}', this)">
+            <a href="/admin/users?district_id=${district.id}" class="block bg-white rounded p-2 hover:bg-blue-50">
                 <div class="flex items-center justify-between">
                     <span class="text-sm text-gray-700">${district.name}</span>
                     <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${count}</span>
                 </div>
-                <div class="district-users hidden mt-2 pt-2 border-t border-gray-100" id="district-users-${district.id}"></div>
-            </div>
+            </a>
         `;
     });
     html += '</div>';
@@ -441,51 +479,15 @@ function filterStateDistricts(stateId, query) {
         const count = district.users_count || 0;
         const countClass = count > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500';
         html += `
-            <div class="bg-white rounded p-2 cursor-pointer hover:bg-blue-50" onclick="event.stopPropagation(); loadDistrictUsers(${district.id}, '${district.name}', this)">
+            <a href="/admin/users?district_id=${district.id}" class="block bg-white rounded p-2 hover:bg-blue-50">
                 <div class="flex items-center justify-between">
                     <span class="text-sm text-gray-700">${district.name}</span>
                     <span class="px-2 py-0.5 text-xs font-medium ${countClass} rounded-full">${count}</span>
                 </div>
-                <div class="district-users hidden mt-2 pt-2 border-t border-gray-100" id="district-users-${district.id}"></div>
-            </div>
+            </a>
         `;
     });
     listDiv.innerHTML = html;
-}
-
-// Load users for a specific district
-function loadDistrictUsers(districtId, districtName, element) {
-    const usersDiv = document.getElementById('district-users-' + districtId);
-    
-    if (usersDiv.classList.contains('hidden')) {
-        usersDiv.classList.remove('hidden');
-        usersDiv.innerHTML = '<p class="text-xs text-gray-500">Loading users...</p>';
-        
-        fetch(`/admin/api/district-users-list?district_id=${districtId}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.users && data.users.length > 0) {
-                    let html = '<div class="space-y-1">';
-                    data.users.forEach(user => {
-                        html += `
-                            <a href="/admin/users/${user.id}" class="flex items-center justify-between p-1 rounded hover:bg-gray-100 text-xs">
-                                <span class="text-gray-700"><span class="font-medium text-gray-900">#${user.id}</span> ${user.name}</span>
-                                <span class="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded capitalize">${user.role.replace('_', ' ')}</span>
-                            </a>
-                        `;
-                    });
-                    html += '</div>';
-                    usersDiv.innerHTML = html;
-                } else {
-                    usersDiv.innerHTML = '<p class="text-xs text-gray-500">No users in this district</p>';
-                }
-            })
-            .catch(error => {
-                usersDiv.innerHTML = '<p class="text-xs text-red-500">Error loading users</p>';
-            });
-    } else {
-        usersDiv.classList.add('hidden');
-    }
 }
 
 function toggleStatsSection(type) {
@@ -526,21 +528,12 @@ function loadStateStats(type, container) {
                 data.states.forEach(state => {
                     const bgColor = type === 'active' ? 'bg-green-100 text-green-800' : 
                                    type === 'admins' ? 'bg-purple-100 text-purple-800' : 
+                                   type === 'partners' ? 'bg-purple-100 text-purple-800' :
                                    'bg-yellow-100 text-yellow-800';
                     
-                    // Admins don't have districts, so make them non-clickable for districts
-                    if (type === 'admins') {
-                        html += `
-                            <a href="/admin/users?role=admin&state_id=${state.id}" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition block">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <p class="text-sm font-medium text-gray-900">${state.name}</p>
-                                        <p class="text-xs text-gray-500">Click to view admins</p>
-                                    </div>
-                                    <span class="px-3 py-1 text-lg font-bold ${bgColor} rounded-full">${state.count}</span>
-                                </div>
-                            </a>
-                        `;
+                    // All types show districts on click
+                    if (false) {
+                        // Placeholder - not used
                     } else {
                         html += `
                             <div class="bg-gray-50 rounded-lg p-4 cursor-pointer hover:bg-gray-100 transition" onclick="toggleTypeDistricts('${type}', ${state.id}, '${state.name}', this)">
@@ -634,9 +627,16 @@ function renderTypeDistrictList(type, stateId, districts) {
     
     districts.forEach(district => {
         const count = district.users_count !== undefined ? district.users_count : district.count;
-        const link = type === 'applications' 
-            ? `/admin/applications?city=${encodeURIComponent(district.name)}`
-            : `/admin/users?district_id=${district.id}`;
+        let link = `/admin/users?district_id=${district.id}`;
+        if (type === 'applications') {
+            link = `/admin/applications?city=${encodeURIComponent(district.name)}`;
+        } else if (type === 'admins') {
+            link = `/admin/users?district_id=${district.id}&admin_roles=1`;
+        } else if (type === 'partners') {
+            link = `/admin/users?district_id=${district.id}&role=partner`;
+        } else if (type === 'active') {
+            link = `/admin/users?district_id=${district.id}&status=active`;
+        }
         const countClass = count > 0 ? bgColor : zeroBgColor;
         html += `
             <a href="${link}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">
@@ -673,9 +673,16 @@ function filterTypeDistricts(cacheKey, query) {
     let html = '';
     filtered.forEach(district => {
         const count = district.users_count !== undefined ? district.users_count : district.count;
-        const link = type === 'applications' 
-            ? `/admin/applications?city=${encodeURIComponent(district.name)}`
-            : `/admin/users?district_id=${district.id}`;
+        let link = `/admin/users?district_id=${district.id}`;
+        if (type === 'applications') {
+            link = `/admin/applications?city=${encodeURIComponent(district.name)}`;
+        } else if (type === 'admins') {
+            link = `/admin/users?district_id=${district.id}&admin_roles=1`;
+        } else if (type === 'partners') {
+            link = `/admin/users?district_id=${district.id}&role=partner`;
+        } else if (type === 'active') {
+            link = `/admin/users?district_id=${district.id}&status=active`;
+        }
         const countClass = count > 0 ? bgColor : zeroBgColor;
         html += `
             <a href="${link}" class="flex items-center justify-between p-2 bg-white rounded hover:bg-blue-50 transition">

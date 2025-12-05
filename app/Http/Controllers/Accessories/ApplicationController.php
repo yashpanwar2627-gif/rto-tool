@@ -148,6 +148,18 @@ class ApplicationController extends Controller
             return back()->with('error', 'One or more invalid section managers selected.');
         }
 
+        // Check if all 6 section roles are covered
+        $requiredRoles = User::getAccessorySectionRoles();
+        $selectedRoles = $sectionManagers->pluck('role')->unique()->toArray();
+        $missingRoles = array_diff($requiredRoles, $selectedRoles);
+
+        if (count($missingRoles) > 0) {
+            $missingRoleNames = array_map(function ($role) {
+                return ucwords(str_replace('_', ' ', str_replace('section_', '', $role)));
+            }, $missingRoles);
+            return back()->with('error', 'All 6 sections must be assigned. Missing: ' . implode(', ', $missingRoleNames));
+        }
+
         $assignedNames = [];
         foreach ($sectionManagers as $sectionManager) {
             // Check if already assigned
@@ -208,9 +220,12 @@ class ApplicationController extends Controller
             return back()->with('error', 'Invalid billing manager selected.');
         }
 
+        $oldStatus = $application->status;
+
         $updateData = [
             'assigned_billing_manager_id' => $billingManager->id,
             'payment_status' => Application::PAYMENT_PENDING,
+            'status' => Application::STATUS_VERIFIED,
         ];
 
         if ($request->filled('payment_amount')) {
@@ -221,8 +236,8 @@ class ApplicationController extends Controller
 
         // Add status history
         $application->statusHistory()->create([
-            'from_status' => $application->status,
-            'to_status' => $application->status,
+            'from_status' => $oldStatus,
+            'to_status' => Application::STATUS_VERIFIED,
             'notes' => "Sent to Billing Manager: {$billingManager->name} for payment processing",
             'changed_by' => auth()->id(),
         ]);

@@ -84,10 +84,14 @@ class ApplicationController extends Controller
             'payment_notes' => 'nullable|string|max:500',
         ]);
 
+        $oldStatus = $application->status;
+
         $application->update([
             'payment_status' => Application::PAYMENT_PAID,
             'payment_amount' => $request->payment_amount,
             'paid_at' => now(),
+            'status' => Application::STATUS_COMPLETED,
+            'completed_at' => now(),
         ]);
 
         // Add status history
@@ -97,8 +101,8 @@ class ApplicationController extends Controller
         }
 
         $application->statusHistory()->create([
-            'from_status' => $application->status,
-            'to_status' => $application->status,
+            'from_status' => $oldStatus,
+            'to_status' => Application::STATUS_COMPLETED,
             'notes' => $notes,
             'changed_by' => $user->id,
         ]);

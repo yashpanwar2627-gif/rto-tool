@@ -123,10 +123,71 @@
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        @if($application->assignedSectionManager)
-                        <div class="text-sm text-gray-900">{{ $application->assignedSectionManager->name }}</div>
+                        @if($application->sectionManagers && $application->sectionManagers->count() > 0)
+                        <button type="button" onclick="showSectionModal{{ $application->id }}()" class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800 hover:bg-green-200 cursor-pointer">
+                            Assigned ({{ $application->sectionManagers->count() }})
+                        </button>
+                        <!-- Section Modal -->
+                        <div id="sectionModal{{ $application->id }}" class="fixed inset-0 hidden z-50" onclick="hideSectionModal{{ $application->id }}()">
+                            <div id="sectionModalContent{{ $application->id }}" class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 absolute" style="top: 50%; left: 50%; transform: translate(-50%, -50%);" onclick="event.stopPropagation()">
+                                <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center cursor-move" id="sectionModalHeader{{ $application->id }}">
+                                    <h3 class="text-lg font-medium text-gray-900">Assigned Section Managers</h3>
+                                    <button onclick="hideSectionModal{{ $application->id }}()" class="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+                                </div>
+                                <div class="p-4">
+                                    <ul class="space-y-2">
+                                        @foreach($application->sectionManagers as $manager)
+                                        <li class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-900">{{ $manager->name }}</div>
+                                                <div class="text-xs text-gray-500">{{ ucwords(str_replace('_', ' ', $manager->role)) }}</div>
+                                            </div>
+                                            <span class="px-2 py-1 text-xs rounded-full {{ $manager->pivot->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                                {{ ucfirst($manager->pivot->status ?? 'pending') }}
+                                            </span>
+                                        </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                                <div class="px-4 py-3 border-t border-gray-200 text-right">
+                                    <button onclick="hideSectionModal{{ $application->id }}()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                            function showSectionModal{{ $application->id }}() {
+                                const modal = document.getElementById('sectionModal{{ $application->id }}');
+                                const content = document.getElementById('sectionModalContent{{ $application->id }}');
+                                content.style.top = '50%';
+                                content.style.left = '50%';
+                                content.style.transform = 'translate(-50%, -50%)';
+                                modal.classList.remove('hidden');
+                                makeDraggable{{ $application->id }}();
+                            }
+                            function hideSectionModal{{ $application->id }}() {
+                                document.getElementById('sectionModal{{ $application->id }}').classList.add('hidden');
+                            }
+                            function makeDraggable{{ $application->id }}() {
+                                const header = document.getElementById('sectionModalHeader{{ $application->id }}');
+                                const content = document.getElementById('sectionModalContent{{ $application->id }}');
+                                let isDragging = false, offsetX = 0, offsetY = 0;
+                                header.onmousedown = function(e) {
+                                    isDragging = true;
+                                    content.style.transform = 'none';
+                                    offsetX = e.clientX - content.offsetLeft;
+                                    offsetY = e.clientY - content.offsetTop;
+                                };
+                                document.onmousemove = function(e) {
+                                    if (isDragging) {
+                                        content.style.left = (e.clientX - offsetX) + 'px';
+                                        content.style.top = (e.clientY - offsetY) + 'px';
+                                    }
+                                };
+                                document.onmouseup = function() { isDragging = false; };
+                            }
+                        </script>
                         @else
-                        <span class="text-sm text-orange-500">Not Assigned</span>
+                        <span class="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-800">Not Assigned</span>
                         @endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">

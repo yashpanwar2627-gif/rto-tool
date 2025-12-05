@@ -70,6 +70,9 @@
                         @if(auth()->user()->role === 'document_processor')
                         <a href="{{ route('processor.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
                         @endif
+                        @if(auth()->user()->role === 'billing_manager')
+                        <a href="{{ route('billing.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
+                        @endif
                         <a href="{{ route('profile') }}" class="text-sm text-gray-600 hover:text-gray-900">Profile</a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf

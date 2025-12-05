@@ -49,7 +49,6 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Processor</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
@@ -81,13 +80,6 @@
                             {{ ucwords(str_replace('_', ' ', $application->status ?? 'pending')) }}
                         </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        @if($application->assignedProcessor)
-                        <div class="text-sm text-gray-900">{{ $application->assignedProcessor->name }}</div>
-                        @else
-                        <span class="text-sm text-gray-500">-</span>
-                        @endif
-                    </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {{ $application->created_at->format('d M Y') }}
                     </td>
@@ -97,7 +89,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">No applications found.</td>
+                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">No applications found.</td>
                 </tr>
                 @endforelse
             </tbody>
