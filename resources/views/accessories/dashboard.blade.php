@@ -17,7 +17,7 @@
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('accessories.applications.index') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-blue-100 text-blue-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -29,9 +29,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['total_applications'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('accessories.applications.index', ['pending_section' => '1']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-purple-100 text-purple-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,9 +43,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_section'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('accessories.applications.index', ['pending_billing' => '1']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,9 +57,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_billing'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('accessories.applications.index', ['payment_status' => 'pending']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-orange-100 text-orange-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,9 +71,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['pending_payment'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('accessories.applications.index', ['status' => 'completed']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-green-100 text-green-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +85,7 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['completed_applications'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
     <!-- Applications by Status & Payment Status -->

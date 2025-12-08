@@ -114,4 +114,35 @@ class ProfileController extends Controller
 
         return back()->with('success', 'Password changed successfully.');
     }
+
+    /**
+     * Show the site settings page.
+     */
+    public function siteSettings(): View
+    {
+        return view('auth.site-settings');
+    }
+
+    /**
+     * Update site settings (logo and favicon).
+     */
+    public function updateSiteSettings(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'logo' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:2048',
+            'favicon' => 'nullable|image|mimes:png,ico|max:1024',
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $logo = $request->file('logo');
+            $logo->move(public_path('images'), 'logo.png');
+        }
+
+        if ($request->hasFile('favicon')) {
+            $favicon = $request->file('favicon');
+            $favicon->move(public_path(), 'favicon.ico');
+        }
+
+        return back()->with('success', 'Site settings updated successfully.');
+    }
 }

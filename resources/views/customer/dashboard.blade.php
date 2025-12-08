@@ -4,12 +4,6 @@
 
 @section('content')
 <div class="container mx-auto px-4 py-8">
-    <!-- Header -->
-    <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Welcome, {{ auth()->user()->name }}</h1>
-        <p class="text-gray-600">Your customer dashboard</p>
-    </div>
-
     <!-- Profile Card -->
     <div class="bg-white rounded-lg shadow p-6 mb-8">
         <div class="flex items-center">
@@ -19,9 +13,6 @@
             <div class="ml-6">
                 <h2 class="text-xl font-semibold text-gray-900">{{ auth()->user()->name }}</h2>
                 <p class="text-gray-600">{{ auth()->user()->email }}</p>
-                @if(auth()->user()->phone)
-                <p class="text-gray-500 text-sm">{{ auth()->user()->phone }}</p>
-                @endif
             </div>
             <div class="ml-auto">
                 <a href="{{ route('profile') }}" class="text-blue-600 hover:text-blue-800 font-medium">

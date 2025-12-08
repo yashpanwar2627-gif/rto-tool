@@ -17,7 +17,7 @@
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('processor.applications.index') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 bg-blue-100 rounded-full">
                     <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -29,9 +29,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['total_applications'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('processor.applications.index', ['status' => 'draft']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 bg-gray-100 rounded-full">
                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,9 +43,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['draft_applications'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('processor.applications.index', ['status' => 'submitted']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 bg-yellow-100 rounded-full">
                     <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,9 +57,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['submitted_applications'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('processor.applications.index', ['status' => 'completed']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 bg-green-100 rounded-full">
                     <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,7 +71,7 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $stats['completed_applications'] }}</p>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
     @if($stats['total_applications'] === 0)

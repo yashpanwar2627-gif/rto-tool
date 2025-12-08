@@ -87,12 +87,12 @@
                         <div class="text-xs text-gray-500">{{ $application->created_at->format('M d, Y') }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-sm font-medium text-gray-900">{{ $application->customer->name ?? 'N/A' }}</div>
-                        <div class="text-sm text-gray-500">{{ $application->customer->email ?? '' }}</div>
+                        <div class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail?->owner_name ?? $application->customer->name ?? 'N/A' }}</div>
+                        <div class="text-sm text-gray-500">{{ $application->vehicleDetail?->email ?? $application->customer->email ?? '' }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="text-sm text-gray-900">{{ $application->vehicleDetail?->vehicle_number ?? '-' }}</div>
-                        <div class="text-sm text-gray-500">{{ $application->vehicleDetail?->owner_name ?? '-' }}</div>
+                        <div class="text-sm text-gray-500">{{ $application->vehicleDetail?->mobile_number ?? '-' }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <span class="px-2 py-1 text-xs font-medium rounded-full 

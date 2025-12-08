@@ -71,6 +71,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'changePassword'])->name('profile.password');
     
+    // Site Settings
+    Route::get('/site-settings', [ProfileController::class, 'siteSettings'])->name('site-settings');
+    Route::post('/site-settings', [ProfileController::class, 'updateSiteSettings'])->name('site-settings.update');
+    
     // API for districts
     Route::get('/api/districts', [ProfileController::class, 'getDistricts'])->name('api.districts');
 

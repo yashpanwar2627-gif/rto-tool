@@ -52,6 +52,16 @@ class ApplicationController extends Controller
             }
         }
 
+        // Filter for pending section (not assigned to any section manager)
+        if ($request->filled('pending_section')) {
+            $query->whereNull('assigned_section_manager_id');
+        }
+
+        // Filter for pending billing (not assigned to billing manager)
+        if ($request->filled('pending_billing')) {
+            $query->whereNull('assigned_billing_manager_id');
+        }
+
         // Search
         if ($request->filled('search')) {
             $search = $request->search;

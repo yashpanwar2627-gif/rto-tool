@@ -328,6 +328,11 @@ class ApplicationService
             'registration_form_number', 'tax_receipt_number', 'latitude', 'longitude',
         ]));
 
+        // Convert vehicle_number to uppercase
+        if (isset($vehicleDetailData['vehicle_number'])) {
+            $vehicleDetailData['vehicle_number'] = strtoupper($vehicleDetailData['vehicle_number']);
+        }
+
         return VehicleDetail::updateOrCreate(
             ['application_id' => $application->id],
             $vehicleDetailData

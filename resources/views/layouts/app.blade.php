@@ -37,10 +37,11 @@
         <nav class="bg-white border-b border-gray-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16">
-                    <div class="flex items-center">
+                    <div class="flex items-center gap-4">
                         <a href="{{ route('dashboard') }}" class="flex items-center">
                             <img src="{{ asset('images/logo.png') }}" alt="RTO Universe" class="h-10 w-auto">
                         </a>
+                        <span class="text-lg font-semibold text-gray-900">Welcome, {{ auth()->user()->name }}</span>
                     </div>
                     <div class="flex items-center space-x-4">
                         <x-role-badge size="sm" />
@@ -73,7 +74,18 @@
                         @if(auth()->user()->role === 'billing_manager')
                         <a href="{{ route('billing.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
                         @endif
-                        <a href="{{ route('profile') }}" class="text-sm text-gray-600 hover:text-gray-900">Profile</a>
+                        <div class="relative" id="settingsDropdown">
+                            <button onclick="toggleSettingsDropdown()" class="flex items-center text-sm text-gray-600 hover:text-gray-900">
+                                Settings
+                                <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="settingsMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
+                                <a href="{{ route('site-settings') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Site Settings</a>
+                                <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            </div>
+                        </div>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
                             <button type="submit" class="text-sm text-gray-600 hover:text-gray-900">Logout</button>
@@ -84,7 +96,7 @@
         </nav>
     @endauth
 
-    <main>
+    <main class="pt-6">
         @yield('content')
     </main>
 
@@ -126,6 +138,21 @@
                 setTimeout(() => toast.remove(), 300);
             }, duration);
         }
+
+        // Settings Dropdown Toggle
+        function toggleSettingsDropdown() {
+            const menu = document.getElementById('settingsMenu');
+            menu.classList.toggle('hidden');
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('settingsDropdown');
+            const menu = document.getElementById('settingsMenu');
+            if (dropdown && menu && !dropdown.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+        });
 
         // Show toast from session flash messages
         document.addEventListener('DOMContentLoaded', function() {

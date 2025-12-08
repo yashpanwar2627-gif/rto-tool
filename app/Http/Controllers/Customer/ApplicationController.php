@@ -218,14 +218,12 @@ class ApplicationController extends Controller
 
         $application->load(['vehicleDetail', 'documents']);
 
-        $html = view('customer.applications.download', [
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('customer.applications.download', [
             'application' => $application,
-        ])->render();
+        ]);
 
-        $filename = 'Application_' . $application->reference_number . '.html';
+        $filename = 'Application_' . $application->reference_number . '.pdf';
 
-        return response($html)
-            ->header('Content-Type', 'text/html')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+        return $pdf->download($filename);
     }
 }

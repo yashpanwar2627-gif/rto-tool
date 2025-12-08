@@ -28,12 +28,21 @@ class ApplicationController extends Controller
     /**
      * Display a listing of applications.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $applications = $this->applicationService->getCustomerApplications(Auth::user());
+        $query = Application::where('customer_id', Auth::id())
+            ->with('vehicleDetail')
+            ->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $applications = $query->paginate(15);
 
         return view('processor.applications.index', [
             'applications' => $applications,
+            'currentStatus' => $request->status,
         ]);
     }
 

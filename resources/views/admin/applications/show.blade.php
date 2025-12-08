@@ -58,6 +58,10 @@
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->mobile_number ?? '-' }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm text-gray-500">Email</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->email ?? '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm text-gray-500">Chassis Number</dt>
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->chassis_number ?? '-' }}</dd>
                         </div>

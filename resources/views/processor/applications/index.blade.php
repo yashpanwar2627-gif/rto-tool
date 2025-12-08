@@ -26,6 +26,34 @@
     </div>
     @endif
 
+    <!-- Status Filter Tabs -->
+    <div class="bg-white rounded-lg shadow mb-6">
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <a href="{{ route('processor.applications.index') }}" 
+                   class="px-6 py-3 border-b-2 text-sm font-medium {{ !isset($currentStatus) || !$currentStatus ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    All
+                </a>
+                <a href="{{ route('processor.applications.index', ['status' => 'draft']) }}" 
+                   class="px-6 py-3 border-b-2 text-sm font-medium {{ ($currentStatus ?? '') === 'draft' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Draft
+                </a>
+                <a href="{{ route('processor.applications.index', ['status' => 'submitted']) }}" 
+                   class="px-6 py-3 border-b-2 text-sm font-medium {{ ($currentStatus ?? '') === 'submitted' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Submitted
+                </a>
+                <a href="{{ route('processor.applications.index', ['status' => 'under_review']) }}" 
+                   class="px-6 py-3 border-b-2 text-sm font-medium {{ ($currentStatus ?? '') === 'under_review' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Under Review
+                </a>
+                <a href="{{ route('processor.applications.index', ['status' => 'completed']) }}" 
+                   class="px-6 py-3 border-b-2 text-sm font-medium {{ ($currentStatus ?? '') === 'completed' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Completed
+                </a>
+            </nav>
+        </div>
+    </div>
+
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -93,5 +121,12 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Pagination -->
+    @if($applications->hasPages())
+    <div class="mt-6">
+        {{ $applications->appends(['status' => $currentStatus])->links() }}
+    </div>
+    @endif
 </div>
 @endsection

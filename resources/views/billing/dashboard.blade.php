@@ -14,7 +14,7 @@
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('billing.applications.index', ['payment_status' => 'pending']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -26,9 +26,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $pendingPayments }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('billing.applications.index', ['payment_status' => 'paid']) }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-green-100 text-green-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -40,9 +40,9 @@
                     <p class="text-2xl font-bold text-gray-900">{{ $completedPayments }}</p>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="bg-white rounded-lg shadow p-6">
+        <a href="{{ route('billing.applications.index') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-blue-100 text-blue-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -54,7 +54,7 @@
                     <p class="text-2xl font-bold text-gray-900">₹{{ number_format($totalAmount, 2) }}</p>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
     <!-- Recent Applications -->
