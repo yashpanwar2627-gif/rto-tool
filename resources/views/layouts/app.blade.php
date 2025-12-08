@@ -38,8 +38,8 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16">
                     <div class="flex items-center">
-                        <a href="{{ route('dashboard') }}" class="text-xl font-semibold text-gray-900">
-                            RTO Tool
+                        <a href="{{ route('dashboard') }}" class="flex items-center">
+                            <img src="{{ asset('images/logo.png') }}" alt="RTO Universe" class="h-10 w-auto">
                         </a>
                     </div>
                     <div class="flex items-center space-x-4">

@@ -560,6 +560,171 @@
             </div>
 
             <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Fitness Certificate</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your vehicle fitness certificate</p>
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-fitness_certificate">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[fitness_certificate]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-fitness_certificate')">
+                </div>
+                @if($application && $documents->get('fitness_certificate')?->first())
+                @php $doc = $documents->get('fitness_certificate')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-fitness_certificate">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="viewExistingDocument('{{ route('processor.documents.show', $doc) }}', '{{ $doc->original_filename }}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </button>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-fitness_certificate')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">GPS Certificate</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your GPS certificate</p>
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-gps_certificate">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[gps_certificate]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-gps_certificate')">
+                </div>
+                @if($application && $documents->get('gps_certificate')?->first())
+                @php $doc = $documents->get('gps_certificate')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-gps_certificate">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="viewExistingDocument('{{ route('processor.documents.show', $doc) }}', '{{ $doc->original_filename }}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </button>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-gps_certificate')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Speed Control Certificate</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your speed control certificate</p>
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-speed_control_certificate">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[speed_control_certificate]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-speed_control_certificate')">
+                </div>
+                @if($application && $documents->get('speed_control_certificate')?->first())
+                @php $doc = $documents->get('speed_control_certificate')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-speed_control_certificate">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="viewExistingDocument('{{ route('processor.documents.show', $doc) }}', '{{ $doc->original_filename }}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </button>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-speed_control_certificate')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Old Fitness Certificate</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload your old fitness certificate</p>
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-old_fitness_certificate">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[old_fitness_certificate]" accept="image/jpeg,image/png,image/jpg,application/pdf" onchange="updateFileName(this, 'label-old_fitness_certificate')">
+                </div>
+                @if($application && $documents->get('old_fitness_certificate')?->first())
+                @php $doc = $documents->get('old_fitness_certificate')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-old_fitness_certificate">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="viewExistingDocument('{{ route('processor.documents.show', $doc) }}', '{{ $doc->original_filename }}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </button>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-old_fitness_certificate')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h3 class="text-md font-medium text-gray-900 mb-1">Vehicle Chassis No Photo</h3>
+                <p class="text-sm text-gray-500 mb-3">Upload a photo of the vehicle chassis number</p>
+                <div class="custom-file-input">
+                    <div class="custom-file-label" id="label-chassis_photo">
+                        <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span class="file-name text-gray-600">Click to upload file</span>
+                    </div>
+                    <input type="file" name="documents[chassis_photo]" accept="image/jpeg,image/png,image/jpg" onchange="updateFileName(this, 'label-chassis_photo')">
+                </div>
+                @if($application && $documents->get('chassis_photo')?->first())
+                @php $doc = $documents->get('chassis_photo')->first(); @endphp
+                <div class="mt-3 p-3 bg-green-50 rounded-lg border border-green-200 existing-doc" id="existing-chassis_photo">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-700 truncate">{{ $doc->original_filename }}</p>
+                            <p class="text-xs text-green-600">✓ Uploaded</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="viewExistingDocument('{{ route('processor.documents.show', $doc) }}', '{{ $doc->original_filename }}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                View
+                            </button>
+                            <button type="button" onclick="deleteExistingDocument({{ $doc->id }}, 'existing-chassis_photo')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-medium rounded-lg transition">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                @endif
+            </div>
+
+            <div class="border border-gray-200 rounded-lg p-4">
                 <h3 class="text-md font-medium text-gray-900 mb-2">Vehicle Photos (4 Sides) *</h3>
                 <p class="text-sm text-gray-500 mb-4">Upload photos of your vehicle from all 4 sides</p>
                 @php

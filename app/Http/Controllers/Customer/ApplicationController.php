@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class ApplicationController extends Controller
 {
@@ -194,5 +195,37 @@ class ApplicationController extends Controller
                 ->route('customer.applications.show', $application)
                 ->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Download application details as PDF.
+     */
+    public function download(Application $application): Response
+    {
+        $user = Auth::user();
+        
+        // Verify the application is linked to this customer's email
+        if ($application->vehicleDetail?->email !== $user->email) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        // Only allow download for completed applications
+        if ($application->status !== Application::STATUS_COMPLETED) {
+            return redirect()
+                ->route('customer.dashboard')
+                ->with('error', 'Only completed applications can be downloaded.');
+        }
+
+        $application->load(['vehicleDetail', 'documents']);
+
+        $html = view('customer.applications.download', [
+            'application' => $application,
+        ])->render();
+
+        $filename = 'Application_' . $application->reference_number . '.html';
+
+        return response($html)
+            ->header('Content-Type', 'text/html')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 }

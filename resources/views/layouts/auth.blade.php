@@ -17,8 +17,10 @@
 <body class="min-h-screen bg-gray-50 antialiased">
     <div class="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div class="sm:mx-auto sm:w-full sm:max-w-md">
-            <h1 class="text-center text-2xl font-bold text-gray-900">RTO Tool</h1>
-            <h2 class="mt-2 text-center text-lg text-gray-600">@yield('heading')</h2>
+            <div class="flex justify-center">
+                <img src="{{ asset('images/logo.png') }}" alt="RTO Universe" class="h-20 w-auto">
+            </div>
+            <h2 class="mt-4 text-center text-lg text-gray-600">@yield('heading')</h2>
         </div>
 
         <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">

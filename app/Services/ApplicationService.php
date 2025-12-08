@@ -251,6 +251,11 @@ class ApplicationService
                 'submitted_at' => now(),
             ]);
 
+            // Update all pending documents to uploaded status
+            $application->documents()
+                ->where('status', ApplicationDocument::STATUS_PENDING)
+                ->update(['status' => ApplicationDocument::STATUS_UPLOADED]);
+
             $this->recordStatusChange(
                 $application,
                 $oldStatus,

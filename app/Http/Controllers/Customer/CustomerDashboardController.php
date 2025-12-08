@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Application;
 use App\Services\ApplicationService;
 use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,19 @@ class CustomerDashboardController extends Controller
      */
     public function index(): View
     {
-        return view('customer.dashboard');
+        $user = Auth::user();
+        
+        // Get applications linked by email in vehicle details
+        $applications = Application::whereHas('vehicleDetail', function ($query) use ($user) {
+            $query->where('email', $user->email);
+        })
+        ->with(['vehicleDetail'])
+        ->orderBy('updated_at', 'desc')
+        ->get();
+
+        return view('customer.dashboard', [
+            'applications' => $applications,
+        ]);
     }
 
     /**

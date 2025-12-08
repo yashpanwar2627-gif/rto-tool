@@ -13,6 +13,7 @@ class ApplicationDocument extends Model
 
     // Status constants
     const STATUS_PENDING = 'pending';
+    const STATUS_UPLOADED = 'uploaded';
     const STATUS_VERIFIED = 'verified';
     const STATUS_REJECTED = 'rejected';
 
@@ -26,6 +27,11 @@ class ApplicationDocument extends Model
     const CATEGORY_DRIVER_PHOTO = 'driver_photo';
     const CATEGORY_TAX_RECEIPT = 'tax_receipt';
     const CATEGORY_CHASSIS_VIDEO = 'chassis_video';
+    const CATEGORY_FITNESS_CERTIFICATE = 'fitness_certificate';
+    const CATEGORY_GPS_CERTIFICATE = 'gps_certificate';
+    const CATEGORY_SPEED_CONTROL_CERTIFICATE = 'speed_control_certificate';
+    const CATEGORY_OLD_FITNESS_CERTIFICATE = 'old_fitness_certificate';
+    const CATEGORY_CHASSIS_PHOTO = 'chassis_photo';
 
     // Vehicle photo labels
     const LABEL_FRONT = 'front';
@@ -135,6 +141,11 @@ class ApplicationDocument extends Model
             self::CATEGORY_DRIVER_PHOTO,
             self::CATEGORY_TAX_RECEIPT,
             self::CATEGORY_CHASSIS_VIDEO,
+            self::CATEGORY_FITNESS_CERTIFICATE,
+            self::CATEGORY_GPS_CERTIFICATE,
+            self::CATEGORY_SPEED_CONTROL_CERTIFICATE,
+            self::CATEGORY_OLD_FITNESS_CERTIFICATE,
+            self::CATEGORY_CHASSIS_PHOTO,
         ];
     }
 

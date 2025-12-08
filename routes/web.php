@@ -135,6 +135,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/applications/{application}/reserve', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'reserve'])->name('applications.reserve');
         Route::post('/applications/{application}/confirm', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'confirm'])->name('applications.confirm');
         Route::delete('/applications/{application}', [\App\Http\Controllers\StateAdmin\ApplicationController::class, 'destroy'])->name('applications.destroy');
+        
+        // Document Management
+        Route::get('/documents/{document}', [\App\Http\Controllers\StateAdmin\DocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [\App\Http\Controllers\StateAdmin\DocumentController::class, 'download'])->name('documents.download');
     });
 
     /*
@@ -156,6 +160,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/applications/{application}/reserve', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'reserve'])->name('applications.reserve');
         Route::post('/applications/{application}/confirm', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'confirm'])->name('applications.confirm');
         Route::delete('/applications/{application}', [\App\Http\Controllers\DistrictAdmin\ApplicationController::class, 'destroy'])->name('applications.destroy');
+        
+        // Document Management
+        Route::get('/documents/{document}', [\App\Http\Controllers\DistrictAdmin\DocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [\App\Http\Controllers\DistrictAdmin\DocumentController::class, 'download'])->name('documents.download');
     });
 
     /*
@@ -249,5 +257,8 @@ Route::middleware('auth')->group(function () {
         // Dashboard
         Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifications', [CustomerDashboardController::class, 'notifications'])->name('notifications');
+        
+        // Application Download
+        Route::get('/applications/{application}/download', [ApplicationController::class, 'download'])->name('applications.download');
     });
 });
