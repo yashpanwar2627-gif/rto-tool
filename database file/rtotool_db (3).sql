@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 05, 2025 at 10:39 AM
+-- Generation Time: Dec 05, 2025 at 02:29 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -50,13 +50,14 @@ CREATE TABLE `applications` (
 --
 
 INSERT INTO `applications` (`id`, `customer_id`, `assigned_to`, `assigned_accessories_manager_id`, `assigned_section_manager_id`, `assigned_billing_manager_id`, `reference_number`, `status`, `payment_status`, `payment_amount`, `paid_at`, `submitted_at`, `completed_at`, `created_at`, `updated_at`) VALUES
-(10, 14, NULL, NULL, NULL, NULL, 'APP20251202AMPM', 'completed', 'pending', NULL, NULL, NULL, '2025-12-04 06:30:40', '2025-12-02 11:08:19', '2025-12-04 06:30:40'),
-(11, 14, NULL, NULL, NULL, NULL, 'APP202512024RAD', 'verified', 'pending', NULL, NULL, NULL, NULL, '2025-12-02 11:08:20', '2025-12-03 07:04:46'),
-(12, 14, NULL, NULL, NULL, NULL, 'APP20251202TA6P', 'under_review', 'pending', NULL, NULL, NULL, NULL, '2025-12-02 11:08:20', '2025-12-04 06:30:35'),
-(13, 14, NULL, 16, NULL, NULL, 'APP20251202LU4B', 'under_review', 'pending', NULL, NULL, NULL, NULL, '2025-12-02 11:12:50', '2025-12-04 13:33:31'),
-(14, 14, NULL, 16, NULL, NULL, 'APP20251202WSA8', 'submitted', 'pending', NULL, NULL, '2025-12-03 04:27:46', NULL, '2025-12-02 11:18:01', '2025-12-04 11:32:23'),
-(16, 14, NULL, 16, NULL, 15, 'APP20251204ZD8G', 'submitted', 'pending', 4500.00, NULL, '2025-12-05 07:45:43', NULL, '2025-12-04 07:24:27', '2025-12-05 08:16:15'),
-(17, 14, 14, 16, NULL, 15, 'APP20251204LSG8', 'submitted', 'paid', 5000.00, '2025-12-05 07:38:43', '2025-12-05 07:31:38', NULL, '2025-12-04 10:28:35', '2025-12-05 07:38:43');
+(10, 14, NULL, NULL, NULL, NULL, 'APP20251202AMPM', 'submitted', 'pending', NULL, NULL, NULL, '2025-12-04 06:30:40', '2025-12-02 11:08:19', '2025-12-05 10:09:15'),
+(11, 14, NULL, NULL, NULL, NULL, 'APP202512024RAD', 'submitted', 'pending', NULL, NULL, NULL, NULL, '2025-12-02 11:08:20', '2025-12-05 10:08:27'),
+(12, 14, NULL, NULL, NULL, NULL, 'APP20251202TA6P', 'submitted', 'pending', NULL, NULL, NULL, '2025-12-05 10:08:38', '2025-12-02 11:08:20', '2025-12-05 10:08:47'),
+(13, 14, NULL, 16, NULL, 15, 'APP20251202LU4B', 'completed', 'paid', 8520.00, '2025-12-05 12:59:15', NULL, '2025-12-05 12:59:15', '2025-12-02 11:12:50', '2025-12-05 12:59:15'),
+(14, 14, NULL, 16, NULL, 15, 'APP20251202WSA8', 'verified', 'pending', 8010.00, NULL, '2025-12-03 04:27:46', NULL, '2025-12-02 11:18:01', '2025-12-05 13:11:19'),
+(16, 14, NULL, 16, NULL, 15, 'APP20251204ZD8G', 'completed', 'paid', 4500.00, '2025-12-05 13:06:45', '2025-12-05 07:45:43', '2025-12-05 13:06:45', '2025-12-04 07:24:27', '2025-12-05 13:06:45'),
+(17, 14, 14, 16, NULL, 15, 'APP20251204LSG8', 'completed', 'paid', 5000.00, '2025-12-05 13:08:27', '2025-12-05 07:31:38', '2025-12-05 13:08:27', '2025-12-04 10:28:35', '2025-12-05 13:08:27'),
+(18, 14, NULL, 16, NULL, 15, 'APP20251205NFDZ', 'completed', 'paid', 6512.00, '2025-12-05 13:09:39', '2025-12-05 10:23:55', '2025-12-05 13:09:39', '2025-12-05 10:22:24', '2025-12-05 13:09:39');
 
 -- --------------------------------------------------------
 
@@ -128,7 +129,19 @@ INSERT INTO `application_documents` (`id`, `application_id`, `category`, `label`
 (90, 16, 'vehicle_photo', 'front', 'car.jpg', 'a39d6ca6-6c55-44dc-8a23-a43c37dc8c59.jpg', 'applications/16/documents/a39d6ca6-6c55-44dc-8a23-a43c37dc8c59.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 07:42:10', '2025-12-05 07:42:10'),
 (91, 16, 'vehicle_photo', 'back', 'car.jpg', '2be84306-e02f-478f-b56d-cc8565a4d142.jpg', 'applications/16/documents/2be84306-e02f-478f-b56d-cc8565a4d142.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 07:42:10', '2025-12-05 07:42:10'),
 (92, 16, 'vehicle_photo', 'left_side', 'car.jpg', '41dd5d4b-0c4a-4d7f-9906-61ed29003901.jpg', 'applications/16/documents/41dd5d4b-0c4a-4d7f-9906-61ed29003901.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 07:42:10', '2025-12-05 07:42:10'),
-(93, 16, 'vehicle_photo', 'right_side', 'car.jpg', '36d00bac-6833-4b03-8cdd-4a5922b10112.jpg', 'applications/16/documents/36d00bac-6833-4b03-8cdd-4a5922b10112.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 07:42:10', '2025-12-05 07:42:10');
+(93, 16, 'vehicle_photo', 'right_side', 'car.jpg', '36d00bac-6833-4b03-8cdd-4a5922b10112.jpg', 'applications/16/documents/36d00bac-6833-4b03-8cdd-4a5922b10112.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 07:42:10', '2025-12-05 07:42:10'),
+(94, 18, 'vehicle_rc', NULL, 'car.jpg', '251798f8-5ec3-44e9-921b-aaf13e72465e.jpg', 'applications/18/documents/251798f8-5ec3-44e9-921b-aaf13e72465e.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(95, 18, 'insurance', NULL, 'car.jpg', '330f804a-89cf-4205-aedb-aeea5b97b101.jpg', 'applications/18/documents/330f804a-89cf-4205-aedb-aeea5b97b101.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(96, 18, 'pucc', NULL, 'car.jpg', '418bbae3-baf0-4e41-8efb-f6d1fc30305f.jpg', 'applications/18/documents/418bbae3-baf0-4e41-8efb-f6d1fc30305f.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(97, 18, 'aadhar', NULL, 'car.jpg', '3f803799-cef2-4a74-88c6-3fa6b477d999.jpg', 'applications/18/documents/3f803799-cef2-4a74-88c6-3fa6b477d999.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(98, 18, 'owner_photo', NULL, 'car.jpg', 'b08760c0-374c-4a2f-8b38-5a7e40b1f3eb.jpg', 'applications/18/documents/b08760c0-374c-4a2f-8b38-5a7e40b1f3eb.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(99, 18, 'driver_photo', NULL, 'car.jpg', 'e0603c61-504a-497e-a102-655a569698d0.jpg', 'applications/18/documents/e0603c61-504a-497e-a102-655a569698d0.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(100, 18, 'tax_receipt', NULL, 'car.jpg', 'e73839df-42e2-49a9-ab9f-50377de42ed6.jpg', 'applications/18/documents/e73839df-42e2-49a9-ab9f-50377de42ed6.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(101, 18, 'chassis_video', NULL, '240_F_360465490_1KTvPgUAXOmLideKUIMrsCOHOwoht5Mk_ST.mp4', 'f92cfc0a-f081-4a31-8d99-f96d56511049.mp4', 'applications/18/documents/f92cfc0a-f081-4a31-8d99-f96d56511049.mp4', 'video/mp4', 328866, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(102, 18, 'vehicle_photo', 'front', 'car.jpg', 'bd20d4ac-6ef1-4709-b3ad-5591e8cdeffd.jpg', 'applications/18/documents/bd20d4ac-6ef1-4709-b3ad-5591e8cdeffd.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(103, 18, 'vehicle_photo', 'back', 'car.jpg', 'e660b376-2d72-49a2-984f-89b85dbab1b2.jpg', 'applications/18/documents/e660b376-2d72-49a2-984f-89b85dbab1b2.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(104, 18, 'vehicle_photo', 'left_side', 'car.jpg', 'f8ced1b1-ae1d-4a26-96ca-c32918cfd4cb.jpg', 'applications/18/documents/f8ced1b1-ae1d-4a26-96ca-c32918cfd4cb.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24'),
+(105, 18, 'vehicle_photo', 'right_side', 'car.jpg', '7e74cf2c-aec5-4ceb-beda-186bcaa8dc48.jpg', 'applications/18/documents/7e74cf2c-aec5-4ceb-beda-186bcaa8dc48.jpg', 'image/jpeg', 11465, 'pending', NULL, NULL, NULL, 1, NULL, '2025-12-05 10:22:24', '2025-12-05 10:22:24');
 
 -- --------------------------------------------------------
 
@@ -170,7 +183,13 @@ INSERT INTO `application_section_assignments` (`id`, `application_id`, `section_
 (15, 16, 30, 16, 'pending', NULL, NULL, '2025-12-05 08:08:55', '2025-12-05 08:08:55'),
 (16, 16, 31, 16, 'pending', NULL, NULL, '2025-12-05 08:08:55', '2025-12-05 08:08:55'),
 (17, 16, 32, 16, 'pending', NULL, NULL, '2025-12-05 08:08:55', '2025-12-05 08:08:55'),
-(18, 16, 33, 16, 'pending', NULL, NULL, '2025-12-05 08:08:55', '2025-12-05 08:08:55');
+(18, 16, 33, 16, 'pending', NULL, NULL, '2025-12-05 08:08:55', '2025-12-05 08:08:55'),
+(20, 18, 28, 16, 'pending', NULL, NULL, '2025-12-05 12:18:41', '2025-12-05 12:18:41'),
+(21, 18, 29, 16, 'pending', NULL, NULL, '2025-12-05 12:18:41', '2025-12-05 12:18:41'),
+(22, 18, 30, 16, 'pending', NULL, NULL, '2025-12-05 12:18:41', '2025-12-05 12:18:41'),
+(23, 18, 31, 16, 'pending', NULL, NULL, '2025-12-05 12:18:41', '2025-12-05 12:18:41'),
+(24, 18, 32, 16, 'pending', NULL, NULL, '2025-12-05 12:18:41', '2025-12-05 12:18:41'),
+(25, 18, 33, 16, 'pending', NULL, NULL, '2025-12-05 12:18:41', '2025-12-05 12:18:41');
 
 -- --------------------------------------------------------
 
@@ -226,7 +245,40 @@ INSERT INTO `application_status_history` (`id`, `application_id`, `from_status`,
 (55, 16, 'submitted', 'submitted', 14, 'Assigned to Accessories Manager: Accessories Manager', '2025-12-05 07:45:53'),
 (56, 16, 'submitted', 'submitted', 16, 'Assigned to Section Managers: Fitness Section', '2025-12-05 07:54:27'),
 (57, 16, 'submitted', 'submitted', 16, 'Assigned to Section Managers: GPS Section, Speed Cam Section, Reflective Tape Section, Fire Cylinder Section, First Aid Section', '2025-12-05 08:08:55'),
-(58, 16, 'submitted', 'submitted', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 08:16:15');
+(58, 16, 'submitted', 'submitted', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 08:16:15'),
+(59, 13, 'under_review', 'completed', 12, 'Application confirmed by admin', '2025-12-05 10:07:44'),
+(60, 13, 'completed', 'submitted', 12, NULL, '2025-12-05 10:07:55'),
+(61, 11, 'verified', 'submitted', 12, NULL, '2025-12-05 10:08:27'),
+(62, 12, 'under_review', 'completed', 12, 'Application confirmed by admin', '2025-12-05 10:08:38'),
+(63, 12, 'completed', 'submitted', 12, NULL, '2025-12-05 10:08:47'),
+(64, 10, 'completed', 'submitted', 12, NULL, '2025-12-05 10:09:15'),
+(65, 18, NULL, 'draft', 14, NULL, '2025-12-05 10:22:24'),
+(66, 18, 'draft', 'submitted', 14, NULL, '2025-12-05 10:23:55'),
+(67, 18, 'submitted', 'submitted', 14, 'Assigned to Accessories Manager: Accessories Manager', '2025-12-05 10:24:40'),
+(68, 18, 'submitted', 'under_review', 14, 'Assigned to Accessories Manager: Accessories Manager', '2025-12-05 11:00:51'),
+(69, 18, 'under_review', 'under_review', 16, 'Assigned to Section Managers: Fire Cylinder Section', '2025-12-05 11:07:46'),
+(70, 18, 'under_review', 'under_review', 16, 'Unassigned from Section Manager: Fire Cylinder Section', '2025-12-05 12:18:27'),
+(71, 18, 'under_review', 'under_review', 16, 'Assigned to Section Managers: Fitness Section, GPS Section, Speed Cam Section, Reflective Tape Section, Fire Cylinder Section, First Aid Section', '2025-12-05 12:18:41'),
+(72, 13, 'submitted', 'submitted', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 12:19:20'),
+(73, 16, 'submitted', 'submitted', 15, 'Payment of ₹4500.00 received', '2025-12-05 12:20:28'),
+(74, 18, 'under_review', 'verified', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 12:46:49'),
+(75, 18, 'verified', 'verified', 15, 'Payment of ₹6512.00 received', '2025-12-05 12:48:05'),
+(76, 13, 'submitted', 'under_review', 14, 'Assigned to Accessories Manager: Accessories Manager', '2025-12-05 12:58:03'),
+(77, 13, 'under_review', 'under_review', 16, 'Unassigned from Billing Manager: Billing Manager', '2025-12-05 12:58:53'),
+(78, 13, 'under_review', 'verified', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 12:59:03'),
+(79, 13, 'verified', 'completed', 15, 'Payment of ₹8520.00 received', '2025-12-05 12:59:15'),
+(80, 16, 'submitted', 'under_review', 14, 'Assigned to Accessories Manager: Accessories Manager', '2025-12-05 13:05:54'),
+(81, 16, 'under_review', 'under_review', 16, 'Unassigned from Billing Manager: Billing Manager', '2025-12-05 13:06:24'),
+(82, 16, 'under_review', 'verified', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 13:06:32'),
+(83, 16, 'verified', 'completed', 15, 'Payment of ₹4500.00 received', '2025-12-05 13:06:45'),
+(84, 17, 'submitted', 'under_review', 14, 'Assigned to Accessories Manager: Accessories Manager', '2025-12-05 13:07:47'),
+(85, 17, 'under_review', 'under_review', 16, 'Unassigned from Billing Manager: Billing Manager', '2025-12-05 13:08:10'),
+(86, 17, 'under_review', 'verified', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 13:08:18'),
+(87, 17, 'verified', 'completed', 15, 'Payment of ₹5000.00 received', '2025-12-05 13:08:27'),
+(88, 18, 'verified', 'verified', 16, 'Unassigned from Billing Manager: Billing Manager', '2025-12-05 13:09:27'),
+(89, 18, 'verified', 'verified', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 13:09:33'),
+(90, 18, 'verified', 'completed', 15, 'Payment of ₹6512.00 received', '2025-12-05 13:09:39'),
+(91, 14, 'submitted', 'verified', 16, 'Sent to Billing Manager: Billing Manager for payment processing', '2025-12-05 13:11:19');
 
 -- --------------------------------------------------------
 
@@ -628,7 +680,56 @@ INSERT INTO `audit_logs` (`id`, `user_id`, `action`, `ip_address`, `details`, `c
 (378, NULL, 'login_failed', '127.0.0.1', '{\"email\":\"fitness@rtotool.com\"}', '2025-12-05 08:11:51'),
 (379, 28, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 08:12:06'),
 (380, 28, 'logout', '127.0.0.1', NULL, '2025-12-05 08:14:24'),
-(381, 15, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 08:14:31');
+(381, 15, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 08:14:31'),
+(382, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 09:41:14'),
+(383, 12, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 09:41:21'),
+(384, 12, 'logout', '127.0.0.1', NULL, '2025-12-05 09:43:41'),
+(385, 23, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 09:43:49'),
+(386, 23, 'logout', '127.0.0.1', NULL, '2025-12-05 09:44:06'),
+(387, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 09:45:57'),
+(388, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 09:46:21'),
+(389, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 09:46:27'),
+(390, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 09:52:39'),
+(391, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 10:05:01'),
+(392, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 10:07:19'),
+(393, 12, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 10:07:24'),
+(394, 12, 'logout', '127.0.0.1', NULL, '2025-12-05 10:09:24'),
+(395, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 10:09:31'),
+(396, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 11:01:00'),
+(397, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 11:01:08'),
+(398, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 11:02:04'),
+(399, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 11:02:09'),
+(400, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 11:02:18'),
+(401, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 11:54:55'),
+(402, 28, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 11:55:53'),
+(403, 28, 'logout', '127.0.0.1', NULL, '2025-12-05 11:57:05'),
+(404, 32, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 11:57:10'),
+(405, 32, 'logout', '127.0.0.1', NULL, '2025-12-05 11:58:12'),
+(406, 28, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 11:58:24'),
+(407, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 12:19:27'),
+(408, 15, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:19:44'),
+(409, 28, 'logout', '127.0.0.1', NULL, '2025-12-05 12:29:38'),
+(410, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:29:44'),
+(411, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 12:32:53'),
+(412, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:32:56'),
+(413, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 12:32:58'),
+(414, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:33:07'),
+(415, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 12:33:57'),
+(416, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:34:06'),
+(417, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 12:57:26'),
+(418, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:57:32'),
+(419, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 12:58:12'),
+(420, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 12:58:21'),
+(421, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 13:05:28'),
+(422, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 13:05:34'),
+(423, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 13:06:01'),
+(424, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 13:06:09'),
+(425, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 13:07:17'),
+(426, 14, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 13:07:27'),
+(427, 14, 'logout', '127.0.0.1', NULL, '2025-12-05 13:07:51'),
+(428, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 13:07:59'),
+(429, 16, 'logout', '127.0.0.1', NULL, '2025-12-05 13:14:26'),
+(430, 16, 'login_success', '127.0.0.1', '{\"remember\":false}', '2025-12-05 13:14:35');
 
 -- --------------------------------------------------------
 
@@ -1060,7 +1161,32 @@ INSERT INTO `login_attempts` (`id`, `email`, `ip_address`, `successful`, `attemp
 (186, 'fitness@rtotool.com', '127.0.0.1', 1, '2025-12-05 08:11:00'),
 (187, 'fitness@rtotool.com', '127.0.0.1', 0, '2025-12-05 08:11:51'),
 (188, 'fitness@rtotool.com', '127.0.0.1', 1, '2025-12-05 08:12:06'),
-(189, 'billing@rtotool.com', '127.0.0.1', 1, '2025-12-05 08:14:31');
+(189, 'billing@rtotool.com', '127.0.0.1', 1, '2025-12-05 08:14:31'),
+(190, 'superadmin@rtotool.com', '127.0.0.1', 1, '2025-12-05 09:41:21'),
+(191, 'partner@p.com', '127.0.0.1', 1, '2025-12-05 09:43:49'),
+(192, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 09:45:57'),
+(193, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 09:46:27'),
+(194, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 10:05:01'),
+(195, 'superadmin@rtotool.com', '127.0.0.1', 1, '2025-12-05 10:07:24'),
+(196, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 10:09:31'),
+(197, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 11:01:08'),
+(198, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 11:02:04'),
+(199, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 11:02:18'),
+(200, 'fitness@rtotool.com', '127.0.0.1', 1, '2025-12-05 11:55:53'),
+(201, 'firecylinder@rtotool.com', '127.0.0.1', 1, '2025-12-05 11:57:10'),
+(202, 'fitness@rtotool.com', '127.0.0.1', 1, '2025-12-05 11:58:24'),
+(203, 'billing@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:19:44'),
+(204, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:29:44'),
+(205, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:32:56'),
+(206, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:33:07'),
+(207, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:34:06'),
+(208, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:57:32'),
+(209, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 12:58:21'),
+(210, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 13:05:34'),
+(211, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 13:06:09'),
+(212, 'processor@rtotool.com', '127.0.0.1', 1, '2025-12-05 13:07:27'),
+(213, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 13:07:59'),
+(214, 'accessories@rtotool.com', '127.0.0.1', 1, '2025-12-05 13:14:35');
 
 -- --------------------------------------------------------
 
@@ -1300,26 +1426,23 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('5XzhWVdS8TgW6eo1484l8MAU8tqtcJoQkh5FaKKJ', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiOG11S25hZk05M0YxNFhvVmpLdnpRM250Zk5tZlpuT0ZTU250aDl3aSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764922246),
-('5YeVmtdGXXUlgb9FOpAgeJxnwk7qVh1l0qGsMgIw', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoibUNrZ0NRQXZadGYzR2lRRk0xODdXVU5oY21qR1VsazhnUlhjZ092ayI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764920766),
-('810EvWnWS3TUbxmKUdTEFvPBKqDuPfmQjWo28TzA', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiS29ZU1lkdUZUMmZiTzQ2NDUzMXRDVDVYOXNkb2psb294bkxqWmthbiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764919914),
-('8WOLZDe8jzKFa2l0MdoI827sFJztt7HIKQXk6C4o', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUUlkZUFERHRxQ3kyMDFTMm5IVEhXaG1oTmJKeUFHNnBhUHU0NDBtcyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764918219),
-('arFKtEgOKTIX47D4aCmKPNmol2xvyvNrwfMDXZv2', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiNDJ3MjNKeFNpWEpBdFhUUFNDdm5vWEpoVkVXOVQ0V1RNTExZVW5tOCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764915875),
-('BgX0oIssjuupZCJH9jih43PRVVHlGTXfUT00XtOe', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiMVluMUdHaGlxUHJ3SXR1UHcxQWxGbFlBY2JndXlkVWF6cWRhSndWOCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764918244),
-('FByZLJHLJccUiSOfkHQpdGTjmNiT1X0JLNO0auJh', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiSUp2YTY1Q253UG1wb3cwMW5hODlrMkEySng3Rm1vck92dHhVb2lVQSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764922035),
-('IRM9wae2yxnz7l4CKcLMnwRCCUic5n1ARFM3tIJs', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiZGhiY3lRUkZJS3FlS0I3MmFJY1F2MXBXR2lOazZDV2hpb2xsUlQwbSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764920399),
-('JyCm3DcrzdauDltj7BzeJ4pp6lCCuKeUKNfgkMU5', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUzJsdEtIeUVpbkpCVjRKWkZiYXE0SlVrQVFlU0xnd0hsMU5PNGVaNSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764915857),
-('k9GXYkRGRrK4PaKYUgsHdMD54EcTrd5vWTN8GmLS', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoia3dqR0RRMkhQSDRoR2hSUUlCVXk0RUVxTGVVQmlwNUtxd0tSZ05wTyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764917735),
-('LeeDcCg51B2QXyYFNUpdpNPLE5mXKTeG1f1xB182', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoidjYzZGI3TWpaak1JRzVtcTdhUnhLendwSFh5d0lTZ3VndWhIaEp2eiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764922312),
-('n5M3YFDrJRwHGraj4jPwggIvt7lci6Pb45whHGlg', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiTlI4a1U5c1NiVmFWTHJ2N3VvNGpoN2c3MkpTczVtTEZmZGFHaG5PbSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764917852),
-('OxZrKUpSRuWp2A09jy1K9p4c8ky7RzugG3IeEd5v', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUk0zTFpXNUlzVUlmUU5wa0xNN01sdzhyUWI3OXFTOFlXdmFvSmM0ZiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764922066),
-('PgF30HYwEuNEcvPBxUaFKWl2VW5DkcB4JgUO5PAh', 16, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoidGNIQUtOM080Z3BiY3V1eEdxQ1pRRkJKT1RTc2FoMmVmekhwMGMyYyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDk6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hY2Nlc3Nvcmllcy9hcHBsaWNhdGlvbnMvMTciO3M6NToicm91dGUiO3M6Mjk6ImFjY2Vzc29yaWVzLmFwcGxpY2F0aW9ucy5zaG93Ijt9czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTY7fQ==', 1764926308),
-('RMifZuoE9kznLZL6t5SIQdSCAJSjAPO9Qjt10pOM', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoicjc5ZjJxN2VRR3JOUVlQWEhlN016WFVsZE5nZGQxTWRaQk1EVTlNaCI7czozOiJ1cmwiO2E6MTp7czo4OiJpbnRlbmRlZCI7czo0MzoiaHR0cDovLzEyNy4wLjAuMTo4MDAwL2FjY2Vzc29yaWVzL2Rhc2hib2FyZCI7fXM6OToiX3ByZXZpb3VzIjthOjI6e3M6MzoidXJsIjtzOjI3OiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvbG9naW4iO3M6NToicm91dGUiO3M6NToibG9naW4iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1764921843),
-('SPUrDAnbDwRyux6n9ma8Sv0Dqow0jfEe1chupkwI', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoibTVVQzdEZmVmMDNSZldzYVM5Y2tUYjFlWUN3VHJ4NVlCd3VLeVBSciI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764920297),
-('tM9RG8ftcvFYIUX0jEar4N7geQsmMcSKQj4rvSvH', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYjc2VWtoZVIwVTNTSlY5cnZxZUdUdEp0bnlKTXpSNnpMeDRmYTNKNiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764921276),
-('U0FDpYyoSYLbKVureM47IojkWqrSKgxM1ETkjQG7', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiakpjc1B5ZW1FY3p0QkdyUEVtY3FRZGZpMDVBUXQ1cEVWTmVwdDVpMSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764922464),
-('WEQgZ7W6H6LWcBBjSOXcJZNqrpMaxKPiUrLX2dDZ', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiZDNFWU1OMlBKdFFyWkVmc0dHZkdRd0hkbThObWJmaHljRzFRNjF3NSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764918923),
-('XcJnzO5S9c7M4RVbBqdgMp34kRWWwWt5xecDEaV4', 15, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiYkpTNWhVUmFPN3lqT2ZMck84VUltRklWNE9iQW9HYjVxUnBBMkRpcSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9iaWxsaW5nL2FwcGxpY2F0aW9ucy8xNyI7czo1OiJyb3V0ZSI7czoyNToiYmlsbGluZy5hcHBsaWNhdGlvbnMuc2hvdyI7fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjE1O30=', 1764922481);
+('0lyiPgSFZqoRSCuCYLqDE1b8FjOzwazjEC4OT20P', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoid0tZOWdvM2dXQ0NaZ29LT3BvZ2tGZUpVaXhrQnM5bVI5eE9BMmU1QiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764939929),
+('1rgTeUtZ9jTm0xHzxv4ke8DleFxTb4Q9hJz4sgVH', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiZDBCZmtGUDRlRWlpaVVEVU9kTndzRGh3Z1VDNlJqbHdpVnF2aVhGbCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764937778),
+('1WLkPY3FaXXTCev7aUDetP3ayxij6BZkFAJEnERA', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUVVIejZIVnFIVWJBc2s5WDJqaGhmYUc3OW10TE5wZlZMOFZnSXJqUCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764940071),
+('7dRbGeFVTPJjVW2ViWGHLgRgLbg9hps5LEsZIUNm', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiQ0hvZTVtRFdvY0Fib3RydGxtdWNaeHFpcWU1RjNaVXhmSWlmVEl1NCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764938038),
+('99OTVtQiXbK37tMlxeLtL0DmuW1XJ0kVWVUF3os8', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiRXJwWEJFbFc5T08xMEl4RlNLRlFCVE1kbTRnMk9aV2E3cVNpSWoxeiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764937179),
+('aK7nml0RBFWBu1LmfUQ80h6ZxIxvdhRPxaheOJVZ', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUGdseWVXMGFHb2RlZlFLOEFLZFI4cWJBQWM2MEpCS3QxRGlkWTQ2VCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764939961),
+('CpoGEtDUxsIRBix1fwX5OuwONTxOhU9phvEdHHVI', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiemR4OEl3d01IbXAwb0taSUF4eTZPanE5Q3VGOFNDek41TDZWT0pucyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764939447),
+('DE4UR7g61lm36FbuN5Uxs0J3WtqdEy88nP4qGZit', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUWo2cnJsU1kzcndhV3RxbEo0VW01WDFHZHFVTDlhMnc5eURzMDFiUiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764937974),
+('DgfBuqZdv654TDe2RA50yJXQBIwVxe5QOkI6HOIx', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiQmpZRG1uVWdOMU8ySUkwN3FETkphZWpTcFN5OWNMcXBzZHp0NnlPdiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764940467),
+('dMwy3aSzTIpLnoVasoPVZNnKnHnJdg2nthd1bjLk', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoick9lWU5DZzFpM1djUkpjd3pkWTBUQUdHM1RhNFJ2ejVVVFg5MFA4UyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764935893),
+('mV6je6Y89OJ0Q0a7lgApI4wvwFUQpO7vCPZggKKH', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoib1BmUWlFSUMwbDY5QmVQSzZkYWtYZjVqcWM2c0o3M2FEMEJDd0lWNSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764937978),
+('o9dzSx5N1bsZiqIX4lidl8Cc8ZzP4CxpH82VvpGT', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUjRQSGNQR3BkWXJ2NHR1cFI3OFlvQmZ4aWlBR2lRYzJJTE1NYnk0aCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764940038),
+('r1MZx6MdaTPRIZKqTzUWLPYf3exQLb5zth21IfDO', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiRU1qalp1UTVTSUVtSWlUc2JRQmxmZk9POFl0WUpzUmx6ZXM2RVJDUiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764935696),
+('TmV667abzypjkwHK41HKJoshy68WEvs7Qa9Wt47H', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiRDZkTGc2T1hFOGdNSEQzMWx3bHBGeVU2cEZNN2FjbjljTllKUHhkUSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764939493),
+('X6F22YO19AAadfbTqPKoSCS0JYdH3AfPAwGdMytb', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiQ2VBQkc1djVWQkZZcFUxTFpSSG0zMk1XZWZJblo1a2M0R2I2TzR4MyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1764935825),
+('Y94mNxVe7XJfcHC3MCV78RblPaN2BXIjZ5XDe9kv', 15, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiSkc3aEtkaVhwejlSMzFQSVNqcVJSZ3hoVTlaZWF0UlpQaFdhc3VHVyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mzk6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9iaWxsaW5nL2Rhc2hib2FyZCI7czo1OiJyb3V0ZSI7czoxNzoiYmlsbGluZy5kYXNoYm9hcmQiO31zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxNTt9', 1764941216),
+('ZaCEa1uxclEu94knLU3humt29ET7plVWB4VSGURI', 16, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiaGdyOHBPNEVqcFRtNG11WGVrajQ1MkdZTEc5Ynp6Q3M0elhwbGpEViI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJuZXciO2E6MDp7fXM6Mzoib2xkIjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDY6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hY2Nlc3Nvcmllcy9hcHBsaWNhdGlvbnMiO3M6NToicm91dGUiO3M6MzA6ImFjY2Vzc29yaWVzLmFwcGxpY2F0aW9ucy5pbmRleCI7fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjE2O30=', 1764940872);
 
 -- --------------------------------------------------------
 
@@ -1380,21 +1503,21 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `name`, `email`, `role`, `status`, `partner_id`, `state_id`, `district_id`, `phone`, `address`, `pincode`, `profile_completed`, `email_verified_at`, `email_verified`, `password`, `remember_token`, `last_login_at`, `last_login_ip`, `created_at`, `updated_at`) VALUES
 (1, 'Admin User', 'admin@rtotool.com', 'admin_state', 'active', NULL, 3, 89, '9876543212', '943 Maeve FreewayHilberthaven, ND 74792', NULL, 0, '2025-11-30 23:17:46', 0, '$2y$12$fADRe4ozRRHlU3LbJCtF1eYoqmEXjff1sKjMxpt7SH39SZG5DNn5a', 'HIHV5CSDlTvcZ5X4E69RRqbkN6r1q4eifoQYFb7X1c16i5NvJANZUvYRAADA', '2025-12-05 07:03:42', '127.0.0.1', '2025-11-28 04:48:40', '2025-12-05 07:03:42'),
-(12, 'Super Admin', 'superadmin@rtotool.com', 'super_admin', 'active', NULL, NULL, NULL, '9876543210', NULL, NULL, 0, '2025-12-04 10:38:10', 0, '$2y$12$UjrXISOl2NcSvJjWSBA4p.J1cLPAsAsPoD6KGS.b/m/XxDe2cInZm', NULL, '2025-12-05 05:04:56', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 05:04:56'),
-(14, 'Document Processor', 'processor@rtotool.com', 'document_processor', 'active', NULL, 1, 55, '9876543213', NULL, NULL, 0, '2025-12-04 10:38:11', 0, '$2y$12$GZuHBMI4OhSUOhsdHY/JXO6jI0f0RUBE8koOxBYr1/78DO5YvK3Be', NULL, '2025-12-05 08:07:21', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 08:07:21'),
-(15, 'Billing Manager', 'billing@rtotool.com', 'billing_manager', 'active', NULL, 1, 55, '9876543214', NULL, '250001', 0, '2025-12-04 10:38:11', 0, '$2y$12$5aTPoAxXdG/Nlejn/CBvheEiiWpMJOMm0p0zzyd1XIMsmmzArtkQa', NULL, '2025-12-05 08:14:31', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 08:14:31'),
-(16, 'Accessories Manager', 'accessories@rtotool.com', 'accessories_manager', 'active', NULL, 1, 55, '9876543215', NULL, NULL, 0, '2025-12-04 10:38:12', 0, '$2y$12$2OaFVkmQlS1yljaKbxSF.eyHlCwIGp.XAo92/QPlae1ZdIN5ibYWq', NULL, '2025-12-05 08:07:53', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 08:07:53'),
+(12, 'Super Admin', 'superadmin@rtotool.com', 'super_admin', 'active', NULL, NULL, NULL, '9876543210', NULL, NULL, 0, '2025-12-04 10:38:10', 0, '$2y$12$UjrXISOl2NcSvJjWSBA4p.J1cLPAsAsPoD6KGS.b/m/XxDe2cInZm', NULL, '2025-12-05 10:07:24', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 10:07:24'),
+(14, 'Document Processor', 'processor@rtotool.com', 'document_processor', 'active', NULL, 1, 55, '9876543213', NULL, NULL, 0, '2025-12-04 10:38:11', 0, '$2y$12$GZuHBMI4OhSUOhsdHY/JXO6jI0f0RUBE8koOxBYr1/78DO5YvK3Be', NULL, '2025-12-05 13:07:27', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 13:07:27'),
+(15, 'Billing Manager', 'billing@rtotool.com', 'billing_manager', 'active', NULL, 1, 55, '9876543214', NULL, '250001', 0, '2025-12-04 10:38:11', 0, '$2y$12$5aTPoAxXdG/Nlejn/CBvheEiiWpMJOMm0p0zzyd1XIMsmmzArtkQa', NULL, '2025-12-05 12:19:44', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 12:19:44'),
+(16, 'Accessories Manager', 'accessories@rtotool.com', 'accessories_manager', 'active', NULL, 1, 55, '9876543215', NULL, NULL, 0, '2025-12-04 10:38:12', 0, '$2y$12$2OaFVkmQlS1yljaKbxSF.eyHlCwIGp.XAo92/QPlae1ZdIN5ibYWq', NULL, '2025-12-05 13:14:35', '127.0.0.1', '2025-11-30 23:17:44', '2025-12-05 13:14:35'),
 (22, 'vasudev', 'vasudev@rtotool.com', 'customer', 'active', NULL, 1, 55, '8975462131', 'Modinagar', '201204', 1, '2025-12-02 09:35:55', 0, '$2y$12$RdgK1XYxraCkjz4M6DwmCuhR9yvzHM1xgZiBv4wm5NLEtnQVz328W', NULL, '2025-12-04 05:46:59', '127.0.0.1', '2025-12-02 09:35:55', '2025-12-04 05:47:09'),
-(23, 'yash', 'partner@p.com', 'partner', 'active', NULL, 2, 85, NULL, NULL, NULL, 0, '2025-12-03 06:13:48', 0, '$2y$12$T7IKmYziCJehZ7PRC3USau1p7.H.hO38M8i67UWIbu4g4CwpY6CNu', NULL, '2025-12-05 05:29:55', '127.0.0.1', '2025-12-03 06:13:48', '2025-12-05 05:29:55'),
+(23, 'yash', 'partner@p.com', 'partner', 'active', NULL, 2, 85, NULL, NULL, NULL, 0, '2025-12-03 06:13:48', 0, '$2y$12$T7IKmYziCJehZ7PRC3USau1p7.H.hO38M8i67UWIbu4g4CwpY6CNu', NULL, '2025-12-05 09:43:49', '127.0.0.1', '2025-12-03 06:13:48', '2025-12-05 09:43:49'),
 (24, 'Admin District', 'admindistrict@rtotool.com', 'admin_district', 'active', NULL, 1, 55, '8978978978', NULL, NULL, 0, '2025-12-03 07:41:34', 0, '$2y$12$G9RuAjicDTZaNH/uiFdKce0tiTxhS4DgdWPK.WOA50VT7WsTlGqo.', NULL, '2025-12-05 07:04:14', '127.0.0.1', '2025-12-03 07:41:34', '2025-12-05 07:04:14'),
 (25, 'Up Admin', 'upadmin@rto.com', 'admin_state', 'active', NULL, 1, 2, '7568594552', NULL, NULL, 0, '2025-12-03 09:49:21', 0, '$2y$12$k.cqOFRUd67Te4tKTQFLsen7BK7CCPG2sHvBScABYZSib/E6seOhK', NULL, '2025-12-05 06:24:40', '127.0.0.1', '2025-12-03 09:49:21', '2025-12-05 06:24:40'),
 (26, 'State Admin', 'stateadmin@rtotool.com', 'admin_state', 'active', NULL, 1, 55, '9876543211', NULL, NULL, 0, '2025-12-04 10:38:11', 0, '$2y$12$3n6uEifYto8cKr985mO4meUrWCWVQJayaDPCLlHAtkmfHlycFknMC', NULL, NULL, NULL, '2025-12-04 10:36:33', '2025-12-04 10:38:13'),
 (27, 'District Admin', 'districtadmin@rtotool.com', 'admin_district', 'active', NULL, NULL, 55, '9876543212', NULL, NULL, 0, '2025-12-04 10:38:11', 0, '$2y$12$ZzvhXxpAdQ2M.8vKMGYfEOBvGp3iXWTsx4msNNY5i6PSLSekX7SA6', NULL, NULL, NULL, '2025-12-04 10:36:33', '2025-12-04 10:38:13'),
-(28, 'Fitness Section', 'fitness@rtotool.com', 'section_fitness', 'active', NULL, 1, 55, '9876543217', NULL, NULL, 0, '2025-12-04 10:38:12', 0, '$2y$12$Y7qco7gMht1OVDt0OXZrBeK0IqCnRcWBCMyJUBYCqsoZ0ZQhe4TpC', NULL, '2025-12-05 08:12:06', '127.0.0.1', '2025-12-04 10:38:13', '2025-12-05 08:12:06'),
+(28, 'Fitness Section', 'fitness@rtotool.com', 'section_fitness', 'active', NULL, 1, 55, '9876543217', NULL, NULL, 0, '2025-12-04 10:38:12', 0, '$2y$12$Y7qco7gMht1OVDt0OXZrBeK0IqCnRcWBCMyJUBYCqsoZ0ZQhe4TpC', NULL, '2025-12-05 11:58:24', '127.0.0.1', '2025-12-04 10:38:13', '2025-12-05 11:58:24'),
 (29, 'GPS Section', 'gps@rtotool.com', 'section_gps', 'active', NULL, 1, 55, '9876543218', NULL, NULL, 0, '2025-12-04 10:38:12', 0, '$2y$12$48qXZU11Ozvu6eTf0KflXOtI0oShCZgQCzrEkmKVjnAcNWC3fLAJu', NULL, NULL, NULL, '2025-12-04 10:38:13', '2025-12-04 11:31:15'),
 (30, 'Speed Cam Section', 'speedcam@rtotool.com', 'section_speed_cam', 'active', NULL, 1, 55, '9876543219', NULL, NULL, 0, '2025-12-04 10:38:12', 0, '$2y$12$Swn3eKbg6DFNq8yW4qXcIOXJ9HvWMcsEhgPHILwo9hr3w/HiQCV0G', NULL, NULL, NULL, '2025-12-04 10:38:13', '2025-12-04 11:31:15'),
 (31, 'Reflective Tape Section', 'reflectivetape@rtotool.com', 'section_reflective_tape', 'active', NULL, 1, 55, '9876543220', NULL, NULL, 0, '2025-12-04 10:38:13', 0, '$2y$12$GxCDgP4baE16jq8.g4DNn.X/urWqcU4KfzysaBT5IyYHa.G0BAkba', NULL, NULL, NULL, '2025-12-04 10:38:13', '2025-12-04 11:31:15'),
-(32, 'Fire Cylinder Section', 'firecylinder@rtotool.com', 'section_fire_cylinder', 'active', NULL, 1, 55, '9876543221', NULL, NULL, 0, '2025-12-04 10:38:13', 0, '$2y$12$Qtd2HW9IkHIesMav9WNTIu0anw35M//P5VdRCgO0Ck/3.9YRIRb.G', NULL, NULL, NULL, '2025-12-04 10:38:13', '2025-12-04 11:31:15'),
+(32, 'Fire Cylinder Section', 'firecylinder@rtotool.com', 'section_fire_cylinder', 'active', NULL, 1, 55, '9876543221', NULL, NULL, 0, '2025-12-04 10:38:13', 0, '$2y$12$Qtd2HW9IkHIesMav9WNTIu0anw35M//P5VdRCgO0Ck/3.9YRIRb.G', NULL, '2025-12-05 11:57:10', '127.0.0.1', '2025-12-04 10:38:13', '2025-12-05 11:57:10'),
 (33, 'First Aid Section', 'firstaid@rtotool.com', 'section_first_aid', 'active', NULL, 1, 55, '9876543222', NULL, NULL, 0, '2025-12-04 10:38:13', 0, '$2y$12$82FV0gcGtHJTLHjLLCHL2uNs41xGodVZi7H9O4n9I0gD.AqjXuUk.', NULL, NULL, NULL, '2025-12-04 10:38:13', '2025-12-04 11:31:15');
 
 -- --------------------------------------------------------
@@ -1441,7 +1564,8 @@ INSERT INTO `vehicle_details` (`id`, `application_id`, `vehicle_rc`, `insurance_
 (13, 13, 'MH12AB45614', '7894562131', '2025-12-01', '123123231238', '2025-12-12', '123465897857', 'HARSH', 'vaibhav', 'kapilp', '7894561237', 'Bandarupally, Velmapally, Duggondi mandal, Warangal, Telangana, India', 18.02190704, 79.80661869, 'Meerut', 'Uttar Pradesh', 'up12az8010', '78945642133212317', '8797895465445', '8798895645', '7897998456487', '2025-12-02 11:12:50', '2025-12-02 11:12:50'),
 (14, 14, 'MH12AB45614', '7894562130', '2025-12-04', '123123231234', '2025-12-19', '123465897856', 'yashp', 'vaibhavp', 'VIVEK', '7894561237', 'Tibetian Market Main Bazaar, Old Fort Road, Matsik Chulung, Leh, Leh district, Ladakh, India', 34.16207384, 77.58390427, 'Pakur', 'Jharkhand', 'up12az8010', '98745621201444444', '8797895465445', '7894561238', '7897998456452', '2025-12-02 11:18:01', '2025-12-02 11:18:01'),
 (16, 16, 'AH45GD7856', '56546456121', '2025-12-02', '1231232312321', '2025-12-14', '123465897855', 'vishal', 'sumit', 'depu', '7894556456', 'Jharkhand, India', 23.45598090, 85.25573010, 'Pakur', 'Jharkhand', 'up12az8054', '78945642133218989', '8978989899898', '6455656545', '7897998456458', '2025-12-04 07:24:27', '2025-12-04 07:24:27'),
-(17, 17, '5645645645645', '5654645618', '2025-12-15', '7894651230', '2025-12-09', '123465897855', 'vishal', 'VANSH', 'VIVEKd', '5655664646', 'Meerut, Uttar Pradesh, India', 29.00185570, 77.76796710, 'Meerut', 'Uttar Pradesh', 'up12az8058', '98745621201444425', '879789546544589', '7894561238', '7897998456456', '2025-12-04 10:28:35', '2025-12-04 10:28:35');
+(17, 17, '5645645645645', '5654645618', '2025-12-15', '7894651230', '2025-12-09', '123465897855', 'vishal', 'VANSH', 'VIVEKd', '5655664646', 'Meerut, Uttar Pradesh, India', 29.00185570, 77.76796710, 'Meerut', 'Uttar Pradesh', 'up12az8058', '98745621201444425', '879789546544589', '7894561238', '7897998456456', '2025-12-04 10:28:35', '2025-12-04 10:28:35'),
+(18, 18, 'MH12AB45614', '7894562130', '2025-12-20', '123123231231', '2026-01-03', '123465897857', 'HARSH', 'SUMIT', 'DEEP', '6233232355', 'Shiv Lok, Meerut, Uttar Pradesh, 250001, India', 28.99531876, 77.70569801, 'Meerut', 'Uttar Pradesh', 'UP15DB3278', '56456564564656456', '875465623234', '8866899865', '7897998456456525', '2025-12-05 10:22:24', '2025-12-05 10:22:24');
 
 --
 -- Indexes for dumped tables
@@ -1620,31 +1744,31 @@ ALTER TABLE `vehicle_details`
 -- AUTO_INCREMENT for table `applications`
 --
 ALTER TABLE `applications`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `application_documents`
 --
 ALTER TABLE `application_documents`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=106;
 
 --
 -- AUTO_INCREMENT for table `application_section_assignments`
 --
 ALTER TABLE `application_section_assignments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `application_status_history`
 --
 ALTER TABLE `application_status_history`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=92;
 
 --
 -- AUTO_INCREMENT for table `audit_logs`
 --
 ALTER TABLE `audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=382;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=431;
 
 --
 -- AUTO_INCREMENT for table `districts`
@@ -1674,7 +1798,7 @@ ALTER TABLE `jobs`
 -- AUTO_INCREMENT for table `login_attempts`
 --
 ALTER TABLE `login_attempts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=190;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=215;
 
 --
 -- AUTO_INCREMENT for table `migrations`
@@ -1710,7 +1834,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `vehicle_details`
 --
 ALTER TABLE `vehicle_details`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- Constraints for dumped tables

@@ -24,6 +24,7 @@ class VehicleDetail extends Model
         'driver_name',
         'co_owner_name',
         'mobile_number',
+        'email',
         'location',
         // Vehicle Details
         'city',

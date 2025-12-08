@@ -40,6 +40,7 @@ class ApplicationRequest extends FormRequest
             'driver_name' => ['nullable', 'string', 'max:100'],
             'co_owner_name' => ['nullable', 'string', 'max:100'],
             'mobile_number' => ['nullable', 'string', 'max:10'],
+            'email' => ['nullable', 'email', 'max:255'],
             'location' => ['nullable', 'string', 'max:255'],
 
             // Vehicle Details
@@ -97,6 +98,7 @@ class ApplicationRequest extends FormRequest
             'driver_name' => 'Driver Name',
             'co_owner_name' => 'Co-owner Name',
             'mobile_number' => 'Mobile Number',
+            'email' => 'Email',
             'location' => 'Location',
             'city' => 'City',
             'state' => 'State',

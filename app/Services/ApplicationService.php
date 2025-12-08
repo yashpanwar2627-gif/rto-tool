@@ -319,7 +319,7 @@ class ApplicationService
         $vehicleDetailData = array_intersect_key($data, array_flip([
             'vehicle_rc', 'insurance_policy', 'insurance_expiry', 'pucc_number', 'pucc_expiry',
             'aadhar_number', 'owner_name', 'driver_name', 'co_owner_name', 'mobile_number',
-            'location', 'city', 'state', 'vehicle_number', 'chassis_number', 'engine_number',
+            'email', 'location', 'city', 'state', 'vehicle_number', 'chassis_number', 'engine_number',
             'registration_form_number', 'tax_receipt_number', 'latitude', 'longitude',
         ]));
 
