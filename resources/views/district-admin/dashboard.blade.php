@@ -211,18 +211,18 @@
 
     <!-- Quick Stats Row -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow p-6 text-center">
+        <a href="{{ route('district-admin.applications.index', ['pending' => '1']) }}" class="bg-white rounded-lg shadow p-6 text-center hover:shadow-lg transition cursor-pointer">
             <p class="text-3xl font-bold text-yellow-600">{{ $stats['pending_applications'] }}</p>
             <p class="text-sm text-gray-600 mt-1">Pending Applications</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-6 text-center">
+        </a>
+        <a href="{{ route('district-admin.applications.index', ['status' => 'completed']) }}" class="bg-white rounded-lg shadow p-6 text-center hover:shadow-lg transition cursor-pointer">
             <p class="text-3xl font-bold text-green-600">{{ $stats['completed_applications'] }}</p>
             <p class="text-sm text-gray-600 mt-1">Completed Applications</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-6 text-center">
+        </a>
+        <a href="{{ route('district-admin.users.index', ['role' => 'customer']) }}" class="bg-white rounded-lg shadow p-6 text-center hover:shadow-lg transition cursor-pointer">
             <p class="text-3xl font-bold text-gray-600">{{ $stats['customers'] }}</p>
             <p class="text-sm text-gray-600 mt-1">Customers</p>
-        </div>
+        </a>
     </div>
 
     <!-- Recent Users & Applications -->

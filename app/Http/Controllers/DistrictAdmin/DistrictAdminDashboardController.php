@@ -41,7 +41,7 @@ class DistrictAdminDashboardController extends Controller
             'applications' => Application::whereHas('vehicleDetail', function ($q) use ($districtName) {
                 $q->where('city', $districtName);
             })->count(),
-            'pending_applications' => Application::where('status', 'pending')
+            'pending_applications' => Application::where('status', '!=', 'completed')
                 ->whereHas('vehicleDetail', function ($q) use ($districtName) {
                     $q->where('city', $districtName);
                 })->count(),

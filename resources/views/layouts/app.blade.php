@@ -74,6 +74,7 @@
                         @if(auth()->user()->role === 'billing_manager')
                         <a href="{{ route('billing.applications.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Applications</a>
                         @endif
+                        @if(auth()->user()->isSuperAdmin())
                         <div class="relative" id="settingsDropdown">
                             <button onclick="toggleSettingsDropdown()" class="flex items-center text-sm text-gray-600 hover:text-gray-900">
                                 Settings
@@ -86,6 +87,9 @@
                                 <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
                             </div>
                         </div>
+                        @else
+                        <a href="{{ route('profile') }}" class="text-sm text-gray-600 hover:text-gray-900">Profile</a>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
                             <button type="submit" class="text-sm text-gray-600 hover:text-gray-900">Logout</button>

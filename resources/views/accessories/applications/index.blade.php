@@ -93,13 +93,13 @@
                         <span class="text-sm font-medium text-gray-900">{{ $application->reference_number ?? 'N/A' }}</span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <div class="text-sm text-gray-900">{{ $application->customer->name ?? 'Unknown' }}</div>
-                        <div class="text-xs text-gray-500">{{ $application->customer->email ?? '' }}</div>
+                        <div class="text-sm text-gray-900">{{ $application->vehicleDetail->owner_name ?? 'Unknown' }}</div>
+                        <div class="text-xs text-gray-500">{{ $application->vehicleDetail->email ?? '' }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         @if($application->vehicleDetail)
                         <div class="text-sm text-gray-900">{{ $application->vehicleDetail->vehicle_number ?? 'N/A' }}</div>
-                        <div class="text-xs text-gray-500">{{ $application->vehicleDetail->owner_name ?? '' }}</div>
+                        <div class="text-xs text-gray-500">{{ $application->vehicleDetail->mobile_number ?? '' }}</div>
                         @else
                         <span class="text-sm text-gray-500">N/A</span>
                         @endif

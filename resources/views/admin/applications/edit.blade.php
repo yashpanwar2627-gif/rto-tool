@@ -59,6 +59,10 @@
                         <input type="text" name="mobile_number" id="mobile_number" value="{{ old('mobile_number', $application->vehicleDetail?->mobile_number) }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
                     <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" name="email" id="email" value="{{ old('email', $application->vehicleDetail?->email) }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
                         <label for="driver_name" class="block text-sm font-medium text-gray-700 mb-1">Driver Name</label>
                         <input type="text" name="driver_name" id="driver_name" value="{{ old('driver_name', $application->vehicleDetail?->driver_name) }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>

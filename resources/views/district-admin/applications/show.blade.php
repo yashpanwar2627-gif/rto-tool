@@ -37,6 +37,10 @@
                 <div class="p-6">
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                         <div>
+                            <dt class="text-sm text-gray-500">Vehicle RC</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->vehicle_rc ?? '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm text-gray-500">Vehicle Number</dt>
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->vehicle_number ?? '-' }}</dd>
                         </div>
@@ -49,8 +53,40 @@
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->mobile_number ?? '-' }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm text-gray-500">Email</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->email ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Chassis Number</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->chassis_number ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Engine Number</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->engine_number ?? '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm text-gray-500">City / State</dt>
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->city ?? '-' }}, {{ $application->vehicleDetail->state ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Location</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->location ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Insurance Policy</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->insurance_policy ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">PUCC Number</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->pucc_number ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Aadhar Number</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->aadhar_number ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Driver Name</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->driver_name ?? '-' }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -187,8 +223,37 @@
                         <p class="text-sm text-gray-500">Completed</p>
                         <p class="text-sm font-medium text-gray-900">{{ $application->completed_at?->format('M d, Y H:i') ?? '-' }}</p>
                     </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Last Updated</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $application->updated_at->format('M d, Y H:i') }}</p>
+                    </div>
                 </div>
             </div>
+
+            <!-- Customer Info -->
+            @if($application->customer)
+            <div class="bg-white rounded-lg shadow">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-900">Customer Info</h2>
+                </div>
+                <div class="p-6 space-y-3">
+                    <div>
+                        <p class="text-sm text-gray-500">Name</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $application->customer->name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Email</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $application->customer->email }}</p>
+                    </div>
+                    @if($application->customer->phone)
+                    <div>
+                        <p class="text-sm text-gray-500">Phone</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $application->customer->phone }}</p>
+                    </div>
+                    @endif
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 </div>

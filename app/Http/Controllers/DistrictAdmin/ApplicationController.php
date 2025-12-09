@@ -41,6 +41,11 @@ class ApplicationController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Filter for pending (not completed) applications
+        if ($request->filled('pending') && $request->pending == '1') {
+            $query->where('status', '!=', 'completed');
+        }
+
         $applications = $query->latest()->paginate(15);
 
         // Get statuses and counts for this district

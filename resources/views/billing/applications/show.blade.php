@@ -88,11 +88,11 @@
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500">Customer</dt>
-                            <dd class="text-sm font-medium text-gray-900">{{ $application->customer->name ?? 'N/A' }}</dd>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->owner_name ?? 'N/A' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500">Customer Email</dt>
-                            <dd class="text-sm text-gray-900">{{ $application->customer->email ?? 'N/A' }}</dd>
+                            <dd class="text-sm text-gray-900">{{ $application->vehicleDetail->email ?? 'N/A' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500">Submitted At</dt>
@@ -167,6 +167,11 @@
             </div>
 
             <!-- Status History -->
+            @php
+                $filteredHistory = $application->statusHistory->filter(function($history) {
+                    return $history->from_status !== $history->to_status;
+                });
+            @endphp
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h2 class="text-lg font-medium text-gray-900">Status History</h2>
@@ -174,7 +179,7 @@
                 <div class="p-6">
                     <div class="flow-root">
                         <ul class="-mb-8">
-                            @forelse($application->statusHistory as $history)
+                            @forelse($filteredHistory as $history)
                             <li>
                                 <div class="relative pb-8">
                                     @if(!$loop->last)

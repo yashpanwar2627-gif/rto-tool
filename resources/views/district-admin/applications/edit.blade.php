@@ -36,7 +36,57 @@
                     </div>
                     <div>
                         <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Notes (Optional)</label>
-                        <input type="text" name="notes" id="notes" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Add notes...">
+                        <input type="text" name="notes" id="notes" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Add notes about this change...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Information (Read Only) -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Vehicle Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Vehicle RC</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->vehicle_rc ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Vehicle Number</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->vehicle_number ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Chassis Number</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->chassis_number ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Engine Number</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->engine_number ?? '-' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner Information (Read Only) -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Owner Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Owner Name</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->owner_name ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->mobile_number ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->email ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">City / State</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->city ?? '-' }}, {{ $application->vehicleDetail?->state ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->location ?? '-' }}</p>
                     </div>
                 </div>
             </div>

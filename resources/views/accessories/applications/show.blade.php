@@ -97,16 +97,16 @@
                 <div class="p-6">
                     <dl class="grid grid-cols-2 gap-4">
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Name</dt>
-                            <dd class="text-sm text-gray-900">{{ $application->customer->name ?? 'N/A' }}</dd>
+                            <dt class="text-sm font-medium text-gray-500">Owner Name</dt>
+                            <dd class="text-sm text-gray-900">{{ $application->vehicleDetail->owner_name ?? 'N/A' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">Email</dt>
-                            <dd class="text-sm text-gray-900">{{ $application->customer->email ?? 'N/A' }}</dd>
+                            <dd class="text-sm text-gray-900">{{ $application->vehicleDetail->email ?? 'N/A' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">Phone</dt>
-                            <dd class="text-sm text-gray-900">{{ $application->customer->phone ?? 'N/A' }}</dd>
+                            <dd class="text-sm text-gray-900">{{ $application->vehicleDetail->mobile_number ?? 'N/A' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">Submitted At</dt>
@@ -210,14 +210,23 @@
             @endif
 
             <!-- Status History -->
-            @if($application->statusHistory->count() > 0)
+            @php
+                $filteredHistory = $application->statusHistory->filter(function($history, $key) use ($application) {
+                    // Skip if from_status and to_status are same (no actual status change)
+                    if ($history->from_status === $history->to_status) {
+                        return false;
+                    }
+                    return true;
+                });
+            @endphp
+            @if($filteredHistory->count() > 0)
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h2 class="text-lg font-medium text-gray-900">Status History</h2>
                 </div>
                 <div class="p-6">
                     <div class="space-y-4">
-                        @foreach($application->statusHistory->reverse() as $history)
+                        @foreach($filteredHistory->reverse() as $history)
                         <div class="flex items-start gap-3">
                             <div class="w-2 h-2 mt-2 rounded-full bg-blue-500"></div>
                             <div>

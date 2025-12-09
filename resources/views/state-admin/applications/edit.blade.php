@@ -78,6 +78,10 @@
                         <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->mobile_number ?? '-' }}</p>
                     </div>
                     <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->email ?? '-' }}</p>
+                    </div>
+                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">City / State</label>
                         <p class="px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">{{ $application->vehicleDetail?->city ?? '-' }}, {{ $application->vehicleDetail?->state ?? '-' }}</p>
                     </div>

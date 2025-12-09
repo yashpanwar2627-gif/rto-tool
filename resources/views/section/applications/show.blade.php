@@ -210,14 +210,19 @@
     </div>
 
     <!-- Status History -->
-    @if($application->statusHistory->count() > 0)
+    @php
+        $filteredHistory = $application->statusHistory->filter(function($history) {
+            return $history->from_status !== $history->to_status;
+        });
+    @endphp
+    @if($filteredHistory->count() > 0)
     <div class="mt-6 bg-white rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-medium text-gray-900">Status History</h2>
         </div>
         <div class="p-6">
             <div class="space-y-4">
-                @foreach($application->statusHistory->reverse() as $history)
+                @foreach($filteredHistory->reverse() as $history)
                 <div class="flex items-start gap-3">
                     <div class="w-2 h-2 mt-2 rounded-full bg-teal-500"></div>
                     <div>

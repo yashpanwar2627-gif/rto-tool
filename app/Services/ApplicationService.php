@@ -31,11 +31,18 @@ class ApplicationService
     {
         return DB::transaction(function () use ($data, $customer) {
             // Create the application
-            $application = Application::create([
+            $applicationData = [
                 'customer_id' => $customer->id,
                 'reference_number' => $this->generateReferenceNumber(),
                 'status' => Application::STATUS_DRAFT,
-            ]);
+            ];
+
+            // If the user is a document processor, assign them to the application
+            if ($customer->role === User::ROLE_DOCUMENT_PROCESSOR) {
+                $applicationData['assigned_to'] = $customer->id;
+            }
+
+            $application = Application::create($applicationData);
 
             // Create vehicle details
             $this->createOrUpdateVehicleDetails($application, $data);

@@ -57,6 +57,10 @@
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->mobile_number ?? '-' }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm text-gray-500">Email</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->email ?? '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm text-gray-500">Chassis Number</dt>
                             <dd class="text-sm font-medium text-gray-900">{{ $application->vehicleDetail->chassis_number ?? '-' }}</dd>
                         </div>
@@ -206,7 +210,12 @@
             </div>
 
             <!-- Status History -->
-            @if($application->statusHistory && $application->statusHistory->count() > 0)
+            @php
+                $filteredHistory = $application->statusHistory ? $application->statusHistory->filter(function($history) {
+                    return $history->from_status !== $history->to_status;
+                }) : collect();
+            @endphp
+            @if($filteredHistory->count() > 0)
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h2 class="text-lg font-semibold text-gray-900">Status History</h2>
@@ -214,7 +223,7 @@
                 <div class="p-6">
                     <div class="flow-root">
                         <ul class="-mb-8">
-                            @foreach($application->statusHistory as $index => $history)
+                            @foreach($filteredHistory as $index => $history)
                             <li>
                                 <div class="relative pb-8">
                                     @if(!$loop->last)

@@ -74,7 +74,7 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="text-sm text-gray-900">{{ $application->vehicleDetail?->vehicle_number ?? '-' }}</div>
-                        <div class="text-sm text-gray-500">{{ $application->vehicleDetail?->vehicle_rc ?? '-' }}</div>
+                        <div class="text-sm text-gray-500">{{ $application->vehicleDetail?->owner_name ?? '-' }}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
