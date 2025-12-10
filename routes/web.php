@@ -221,6 +221,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/applications/{application}/unassign-section', [Accessories\ApplicationController::class, 'unassignSection'])->name('applications.unassign-section');
         Route::post('/applications/{application}/unassign-billing', [Accessories\ApplicationController::class, 'unassignBilling'])->name('applications.unassign-billing');
 
+        // Documents
+        Route::get('/documents/{document}', [Accessories\DocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [Accessories\DocumentController::class, 'download'])->name('documents.download');
+
         // Section Users Management
         Route::get('/section-users', [Accessories\SectionUserController::class, 'index'])->name('section-users.index');
         Route::get('/section-users/create', [Accessories\SectionUserController::class, 'create'])->name('section-users.create');

@@ -65,7 +65,7 @@
                     @enderror
                 </div>
 
-                @if(!auth()->user()->isSuperAdmin() && !auth()->user()->isPartner())
+                @if(!auth()->user()->isSuperAdmin())
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="form-group">
                         <label for="state_id" class="label">State</label>

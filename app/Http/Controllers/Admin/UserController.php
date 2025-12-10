@@ -175,9 +175,6 @@ class UserController extends Controller
             'status' => ['required', Rule::in(User::getAllStatuses())],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
-            'partner_id' => ['nullable', 'exists:users,id'],
-            'state_id' => ['nullable', 'exists:states,id'],
-            'district_id' => ['nullable', 'exists:districts,id'],
         ]);
 
         // Partner cannot change user role to super_admin
@@ -194,18 +191,6 @@ class UserController extends Controller
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
-        }
-
-        // State Admin gets state only
-        if ($validated['role'] === User::ROLE_ADMIN_STATE) {
-            $validated['district_id'] = null;
-        } elseif ($validated['role'] === User::ROLE_ADMIN_DISTRICT) {
-            // District Admin gets district only
-            $validated['state_id'] = null;
-        } else {
-            // Other roles don't get state or district
-            $validated['state_id'] = null;
-            $validated['district_id'] = null;
         }
 
         $user->update($validated);

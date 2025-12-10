@@ -398,7 +398,12 @@ function toggleStateDistricts(stateId) {
         container.innerHTML = '<p class="text-xs text-gray-500">Loading districts...</p>';
         
         fetch(`/admin/api/district-users?state_id=${stateId}`)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP error! status: ' + response.status);
+                }
+                return response.json();
+            })
             .then(data => {
                 if (data.districts && data.districts.length > 0) {
                     // Sort: users wali districts pehle (descending), phir alphabetically
@@ -414,11 +419,12 @@ function toggleStateDistricts(stateId) {
                     stateDistrictsCache[stateId] = sorted;
                     renderStateDistrictList(stateId, sorted);
                 } else {
-                    container.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
+                    container.innerHTML = '<p class="text-xs text-gray-500">No districts found for this state</p>';
                 }
             })
             .catch(error => {
-                container.innerHTML = '<p class="text-xs text-red-500">Error loading districts</p>';
+                console.error('Error loading districts:', error);
+                container.innerHTML = '<p class="text-xs text-gray-500">No districts available</p>';
             });
     } else {
         container.classList.add('hidden');
@@ -593,7 +599,8 @@ function toggleTypeDistricts(type, stateId, stateName, element) {
                 }
             })
             .catch(error => {
-                districtDiv.innerHTML = '<p class="text-xs text-red-500">Error loading districts</p>';
+                console.error('Error loading type districts:', error);
+                districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts available</p>';
             });
     } else {
         districtDiv.classList.add('hidden');
@@ -699,7 +706,12 @@ function toggleDistrictUsers(stateId, stateName) {
         districtDiv.innerHTML = '<p class="text-xs text-gray-500">Loading districts...</p>';
         
         fetch(`/admin/api/district-users?state_id=${stateId}`)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP error! status: ' + response.status);
+                }
+                return response.json();
+            })
             .then(data => {
                 if (data.districts && data.districts.length > 0) {
                     // Sort: districts with users first (by count desc), then alphabetically
@@ -713,11 +725,12 @@ function toggleDistrictUsers(stateId, stateName) {
                     districtsCache[stateId] = sorted;
                     renderDistrictList(stateId, sorted);
                 } else {
-                    districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts found</p>';
+                    districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts found for this state</p>';
                 }
             })
             .catch(error => {
-                districtDiv.innerHTML = '<p class="text-xs text-red-500">Error loading districts</p>';
+                console.error('Error loading districts:', error);
+                districtDiv.innerHTML = '<p class="text-xs text-gray-500">No districts available</p>';
             });
     } else {
         districtDiv.classList.add('hidden');
